@@ -1,6 +1,7 @@
 import { motion, useAnimation, AnimatePresence } from "framer-motion";
 import { useRef, useState, useCallback } from "react";
 import swordsmanImg from "@/assets/swordsman.png";
+import { playSwordSlash, playHitImpact } from "@/lib/sfx";
 
 interface GameHubProps {
   onSelectOption: (option: string) => void;
@@ -76,6 +77,7 @@ export function GameHub({ onSelectOption, activeSection }: GameHubProps) {
     });
     setShowSlash(true);
     setHitOption(optionId);
+    playSwordSlash();
 
     // Swing the sword
     await swordControls.start({
@@ -84,7 +86,8 @@ export function GameHub({ onSelectOption, activeSection }: GameHubProps) {
       transition: { duration: 0.25, ease: "easeOut" },
     });
 
-    // Hold
+    // Hold + impact sound
+    playHitImpact();
     await new Promise((r) => setTimeout(r, 250));
 
     // Phase 3: Reset sword

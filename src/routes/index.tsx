@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useState, useCallback } from "react";
 import { AnimatePresence, motion } from "framer-motion";
+import { playParallaxTransition, playSelectChime } from "@/lib/sfx";
 import { IntroAnimation } from "@/components/IntroAnimation";
 import { GameHub } from "@/components/GameHub";
 import { StatusSection } from "@/components/StatusSection";
@@ -32,7 +33,9 @@ function Index() {
   }, []);
 
   const handleSelectOption = (option: string) => {
-    // Start parallax transition
+    // Start parallax transition with sound
+    playParallaxTransition();
+    playSelectChime();
     setTransitioning(true);
     setPendingSection(option);
 
