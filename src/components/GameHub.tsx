@@ -9,13 +9,14 @@ interface GameHubProps {
 }
 
 const menuOptions = [
-  { id: "status", label: "STATUS", icon: "⚔️", description: "View character details", color: "oklch(0.55 0.2 25)" },
-  { id: "skills", label: "SKILLS", icon: "🌀", description: "Ninja skill scrolls", color: "oklch(0.55 0.2 290)" },
-  { id: "quests", label: "QUESTS", icon: "🗺️", description: "Completed adventures", color: "oklch(0.6 0.18 155)" },
-  { id: "party", label: "JOIN PARTY", icon: "🤝", description: "Contact & connect", color: "oklch(0.78 0.15 80)" },
+  { id: "status", label: "STATUS", icon: "⚔️", description: "View character details", color: "oklch(0.55 0.2 25)", weapon: "🗡️" },
+  { id: "skills", label: "SKILLS", icon: "🌀", description: "Ninja skill scrolls", color: "oklch(0.55 0.2 290)", weapon: "🏹" },
+  { id: "quests", label: "QUESTS", icon: "🗺️", description: "Completed adventures", color: "oklch(0.6 0.18 155)", weapon: "🔨" },
+  { id: "party", label: "JOIN PARTY", icon: "🤝", description: "Contact & connect", color: "oklch(0.78 0.15 80)", weapon: "🗡️🗡️" },
 ];
 
 export function GameHub({ onSelectOption, activeSection }: GameHubProps) {
+  const [currentWeapon, setCurrentWeapon] = useState("🗡️");
   const characterRef = useRef<HTMLDivElement>(null);
   const buttonRefs = useRef<Record<string, HTMLButtonElement | null>>({});
   const containerRef = useRef<HTMLDivElement>(null);
