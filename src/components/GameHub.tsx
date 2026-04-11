@@ -30,7 +30,7 @@ export function GameHub({ onSelectOption, activeSection }: GameHubProps) {
   const idleSwordVariants = {
     idle: {
       rotate: [0, -5, 0, 5, 0],
-      transition: { duration: 2.5, repeat: Infinity, ease: "easeInOut" },
+      transition: { duration: 2.5, repeat: Infinity, ease: "easeInOut" as const },
     },
   };
 
