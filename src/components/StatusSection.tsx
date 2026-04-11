@@ -109,7 +109,7 @@ export function StatusSection({ onBack }: StatusSectionProps) {
                   <span className="pixel-body text-lg" style={{ color: "oklch(0.92 0.02 80)" }}>
                     {item.value}
                   </span>
-                  {"bar" in item && item.bar && (
+                  {"bar" in item && (item as { bar: number }).bar ? (
                     <div className="w-24 health-bar">
                       <motion.div
                         className="health-bar-fill"
