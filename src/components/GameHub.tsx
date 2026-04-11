@@ -1,4 +1,4 @@
-import { motion, useAnimation } from "framer-motion";
+import { motion, useAnimation, AnimatePresence } from "framer-motion";
 import { useRef, useState, useCallback } from "react";
 import swordsmanImg from "@/assets/swordsman.png";
 
@@ -19,9 +19,20 @@ export function GameHub({ onSelectOption, activeSection }: GameHubProps) {
   const buttonRefs = useRef<Record<string, HTMLButtonElement | null>>({});
   const containerRef = useRef<HTMLDivElement>(null);
   const characterControls = useAnimation();
+  const swordControls = useAnimation();
   const [isAttacking, setIsAttacking] = useState(false);
-  const [slashTarget, setSlashTarget] = useState<{ x: number; y: number } | null>(null);
   const [hitOption, setHitOption] = useState<string | null>(null);
+  const [facingLeft, setFacingLeft] = useState(false);
+  const [showSlash, setShowSlash] = useState(false);
+  const [slashPos, setSlashPos] = useState({ x: 0, y: 0 });
+
+  // Idle sword sway
+  const idleSwordVariants = {
+    idle: {
+      rotate: [0, -5, 0, 5, 0],
+      transition: { duration: 2.5, repeat: Infinity, ease: "easeInOut" as const },
+    },
+  };
 
   const handleOptionClick = useCallback(async (optionId: string) => {
     if (isAttacking) return;
@@ -40,53 +51,67 @@ export function GameHub({ onSelectOption, activeSection }: GameHubProps) {
     const btnRect = btnEl.getBoundingClientRect();
     const containerRect = containerEl.getBoundingClientRect();
 
-    // Calculate movement delta relative to character's current position
-    const targetX = btnRect.left + btnRect.width / 2 - (charRect.left + charRect.width / 2);
-    const targetY = btnRect.top + btnRect.height / 2 - (charRect.top + charRect.height / 2);
+    const charCenterX = charRect.left + charRect.width / 2;
+    const charCenterY = charRect.top + charRect.height / 2;
+    const btnCenterX = btnRect.left + btnRect.width / 2;
+    const btnCenterY = btnRect.top + btnRect.height / 2;
 
-    // Flip character if moving left
-    const flipX = targetX < 0;
+    const deltaX = btnCenterX - charCenterX;
+    const deltaY = btnCenterY - charCenterY - 40; // Stop slightly above button center
 
-    // Set slash position relative to container
-    setSlashTarget({
+    const movingLeft = deltaX < 0;
+    setFacingLeft(movingLeft);
+
+    // Phase 1: Run toward button
+    await characterControls.start({
+      x: deltaX,
+      y: deltaY,
+      transition: { duration: 0.35, ease: [0.25, 0.46, 0.45, 0.94] },
+    });
+
+    // Phase 2: Sword slash!
+    setSlashPos({
       x: btnRect.left - containerRect.left + btnRect.width / 2,
       y: btnRect.top - containerRect.top + btnRect.height / 2,
     });
-
-    // Phase 1: Run to target
-    await characterControls.start({
-      x: targetX,
-      y: targetY - 20,
-      scaleX: flipX ? -1 : 1,
-      transition: { duration: 0.4, ease: "easeIn" },
-    });
-
-    // Phase 2: Attack slash
+    setShowSlash(true);
     setHitOption(optionId);
-    await characterControls.start({
-      rotate: flipX ? -30 : 30,
-      scale: 1.3,
-      transition: { duration: 0.1 },
+
+    // Swing the sword
+    await swordControls.start({
+      rotate: movingLeft ? [-60, 60] : [60, -60],
+      scale: [1, 1.4, 1],
+      transition: { duration: 0.25, ease: "easeOut" },
     });
 
-    // Phase 3: Hold briefly
-    await new Promise((r) => setTimeout(r, 200));
+    // Hold
+    await new Promise((r) => setTimeout(r, 250));
 
-    // Phase 4: Reset and trigger
-    await characterControls.start({
+    // Phase 3: Reset sword
+    await swordControls.start({
       rotate: 0,
       scale: 1,
-      transition: { duration: 0.1 },
+      transition: { duration: 0.15 },
     });
 
-    // Small delay then navigate
-    await new Promise((r) => setTimeout(r, 150));
-    setIsAttacking(false);
-    setSlashTarget(null);
+    setShowSlash(false);
     setHitOption(null);
-    characterControls.set({ x: 0, y: 0, scaleX: 1 });
+
+    // Phase 4: Small jump back
+    await characterControls.start({
+      x: deltaX + (movingLeft ? 30 : -30),
+      y: deltaY - 15,
+      transition: { duration: 0.15 },
+    });
+
+    await new Promise((r) => setTimeout(r, 100));
+
+    // Reset
+    setIsAttacking(false);
+    setFacingLeft(false);
+    characterControls.set({ x: 0, y: 0 });
     onSelectOption(optionId);
-  }, [isAttacking, characterControls, onSelectOption]);
+  }, [isAttacking, characterControls, swordControls, onSelectOption]);
 
   return (
     <div ref={containerRef} className="min-h-screen flex flex-col items-center justify-center relative px-4 py-16">
@@ -97,54 +122,16 @@ export function GameHub({ onSelectOption, activeSection }: GameHubProps) {
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.8, type: "spring" }}
       >
-        <h2
-          className="pixel-text text-sm md:text-base mb-2"
-          style={{ color: "oklch(0.6 0.04 260)" }}
-        >
+        <h2 className="pixel-text text-sm md:text-base mb-2" style={{ color: "oklch(0.6 0.04 260)" }}>
           ═══ MAIN MENU ═══
         </h2>
-        <h3
-          className="pixel-text text-lg md:text-2xl glow-gold"
-          style={{ color: "oklch(0.78 0.15 80)" }}
-        >
+        <h3 className="pixel-text text-lg md:text-2xl glow-gold" style={{ color: "oklch(0.78 0.15 80)" }}>
           SELECT YOUR PATH
         </h3>
       </motion.div>
 
-      {/* Character */}
-      <motion.div
-        ref={characterRef}
-        className="mb-10 float-animation relative z-20"
-        initial={{ opacity: 0, scale: 0 }}
-        animate={{ opacity: 1, scale: 1 }}
-        transition={{ delay: 0.3, type: "spring", damping: 12 }}
-        style={{ willChange: "transform" }}
-      >
-        <motion.div animate={characterControls}>
-          <img
-            src={swordsmanImg}
-            alt="Knight character"
-            className="w-24 h-24 md:w-32 md:h-32 object-contain"
-            style={{ imageRendering: "pixelated" }}
-          />
-        </motion.div>
-      </motion.div>
-
-      {/* Slash effect */}
-      {slashTarget && (
-        <motion.div
-          className="absolute z-30 pointer-events-none"
-          style={{ left: slashTarget.x, top: slashTarget.y, transform: "translate(-50%, -50%)" }}
-          initial={{ opacity: 0, scale: 0, rotate: -45 }}
-          animate={{ opacity: [0, 1, 1, 0], scale: [0.5, 1.5, 2, 2.5], rotate: [0, 15, 30, 45] }}
-          transition={{ duration: 0.4 }}
-        >
-          <span className="text-5xl md:text-7xl">💥</span>
-        </motion.div>
-      )}
-
       {/* Menu Options Grid */}
-      <div className="grid grid-cols-2 gap-4 md:gap-6 max-w-xl w-full">
+      <div className="grid grid-cols-2 gap-4 md:gap-6 max-w-xl w-full relative">
         {menuOptions.map((option, index) => (
           <motion.button
             key={option.id}
@@ -155,19 +142,17 @@ export function GameHub({ onSelectOption, activeSection }: GameHubProps) {
             animate={{
               opacity: 1,
               y: 0,
-              scale: hitOption === option.id ? [1, 0.9, 1.05, 0.95] : 1,
+              scale: hitOption === option.id ? [1, 0.85, 1.1, 0.95, 1] : 1,
             }}
             transition={{
               delay: hitOption === option.id ? 0 : 0.5 + index * 0.15,
               type: hitOption === option.id ? "tween" : "spring",
-              duration: hitOption === option.id ? 0.3 : undefined,
+              duration: hitOption === option.id ? 0.35 : undefined,
               damping: 15,
             }}
             whileHover={isAttacking ? {} : { scale: 1.08, y: -5 }}
             whileTap={isAttacking ? {} : { scale: 0.95 }}
-            style={{
-              borderColor: activeSection === option.id ? option.color : undefined,
-            }}
+            style={{ borderColor: activeSection === option.id ? option.color : undefined }}
           >
             {/* Glow on hover */}
             <motion.div
@@ -178,28 +163,25 @@ export function GameHub({ onSelectOption, activeSection }: GameHubProps) {
             />
 
             {/* Hit flash */}
-            {hitOption === option.id && (
-              <motion.div
-                className="absolute inset-0 z-10"
-                initial={{ opacity: 0 }}
-                animate={{ opacity: [0, 0.8, 0] }}
-                transition={{ duration: 0.3 }}
-                style={{ background: `radial-gradient(circle, white 0%, ${option.color.replace(")", " / 0.5)")} 50%, transparent 80%)` }}
-              />
-            )}
+            <AnimatePresence>
+              {hitOption === option.id && (
+                <motion.div
+                  className="absolute inset-0 z-10"
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: [0, 1, 0.6, 0] }}
+                  exit={{ opacity: 0 }}
+                  transition={{ duration: 0.35 }}
+                  style={{ background: `radial-gradient(circle, white 0%, ${option.color.replace(")", " / 0.6)")} 40%, transparent 80%)` }}
+                />
+              )}
+            </AnimatePresence>
 
             <div className="relative z-10">
               <span className="text-3xl md:text-4xl block mb-2">{option.icon}</span>
-              <span
-                className="pixel-text text-xs md:text-sm block"
-                style={{ color: option.color }}
-              >
+              <span className="pixel-text text-xs md:text-sm block" style={{ color: option.color }}>
                 {option.label}
               </span>
-              <span
-                className="pixel-body text-sm mt-1 block"
-                style={{ color: "oklch(0.6 0.04 260)" }}
-              >
+              <span className="pixel-body text-sm mt-1 block" style={{ color: "oklch(0.6 0.04 260)" }}>
                 {option.description}
               </span>
             </div>
@@ -213,15 +195,108 @@ export function GameHub({ onSelectOption, activeSection }: GameHubProps) {
         ))}
       </div>
 
+      {/* Swordsman - positioned below options, right side */}
+      <motion.div
+        ref={characterRef}
+        className="mt-8 relative z-20 self-end mr-8 md:mr-16"
+        initial={{ opacity: 0, x: 50 }}
+        animate={{ opacity: 1, x: 0 }}
+        transition={{ delay: 0.6, type: "spring", damping: 12 }}
+      >
+        <motion.div
+          animate={characterControls}
+          style={{ willChange: "transform" }}
+        >
+          <div
+            className="relative"
+            style={{ transform: facingLeft ? "scaleX(-1)" : "scaleX(1)" }}
+          >
+            {/* Swordsman body */}
+            <motion.img
+              src={swordsmanImg}
+              alt="Knight character"
+              className="w-20 h-20 md:w-28 md:h-28 object-contain"
+              style={{ imageRendering: "pixelated" }}
+              animate={
+                !isAttacking
+                  ? { y: [0, -4, 0], rotate: [0, 1, 0, -1, 0] }
+                  : {}
+              }
+              transition={
+                !isAttacking
+                  ? { duration: 2, repeat: Infinity, ease: "easeInOut" }
+                  : {}
+              }
+            />
+            {/* Sword */}
+            <motion.div
+              className="absolute -right-2 top-1/4 origin-bottom-left"
+              animate={isAttacking ? swordControls : "idle"}
+              variants={idleSwordVariants}
+              style={{ fontSize: "1.5rem", filter: "drop-shadow(0 0 6px oklch(0.78 0.15 80 / 0.6))" }}
+            >
+              🗡️
+            </motion.div>
+          </div>
+        </motion.div>
+      </motion.div>
+
+      {/* Slash VFX */}
+      <AnimatePresence>
+        {showSlash && (
+          <motion.div
+            className="absolute z-30 pointer-events-none"
+            style={{ left: slashPos.x, top: slashPos.y, transform: "translate(-50%, -50%)" }}
+            initial={{ opacity: 0, scale: 0 }}
+            animate={{ opacity: [0, 1, 1, 0], scale: [0.3, 1.5, 2, 2.5] }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.35 }}
+          >
+            {/* Slash lines */}
+            <svg width="120" height="120" viewBox="0 0 120 120" className="absolute -top-[60px] -left-[60px]">
+              <motion.line
+                x1="20" y1="20" x2="100" y2="100"
+                stroke="oklch(0.78 0.15 80)" strokeWidth="3" strokeLinecap="round"
+                initial={{ pathLength: 0, opacity: 0 }}
+                animate={{ pathLength: 1, opacity: [0, 1, 0] }}
+                transition={{ duration: 0.3 }}
+              />
+              <motion.line
+                x1="100" y1="20" x2="20" y2="100"
+                stroke="oklch(0.9 0.12 60)" strokeWidth="2" strokeLinecap="round"
+                initial={{ pathLength: 0, opacity: 0 }}
+                animate={{ pathLength: 1, opacity: [0, 1, 0] }}
+                transition={{ duration: 0.3, delay: 0.05 }}
+              />
+              <motion.line
+                x1="60" y1="10" x2="60" y2="110"
+                stroke="white" strokeWidth="2" strokeLinecap="round"
+                initial={{ pathLength: 0, opacity: 0 }}
+                animate={{ pathLength: 1, opacity: [0, 0.8, 0] }}
+                transition={{ duration: 0.25, delay: 0.08 }}
+              />
+            </svg>
+            <motion.span
+              className="text-4xl md:text-5xl block"
+              initial={{ scale: 0.5, rotate: -30 }}
+              animate={{ scale: [0.5, 1.2, 0.8], rotate: [0, 20, 0], opacity: [1, 1, 0] }}
+              transition={{ duration: 0.35 }}
+            >
+              💥
+            </motion.span>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
       {/* Hint text */}
       <motion.p
-        className="pixel-body text-base mt-8"
+        className="pixel-body text-base mt-6"
         style={{ color: "oklch(0.5 0.03 260)" }}
         initial={{ opacity: 0 }}
         animate={{ opacity: [0, 0.7, 0.3, 0.7] }}
         transition={{ delay: 1.5, duration: 2, repeat: Infinity }}
       >
-        ▶ Click an option to explore ◀
+        ▶ Click an option — the knight will strike! ◀
       </motion.p>
     </div>
   );
