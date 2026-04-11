@@ -48,6 +48,8 @@ export function GameHub({ onSelectOption, activeSection }: GameHubProps) {
     }
 
     setIsAttacking(true);
+    const option = menuOptions.find((o) => o.id === optionId);
+    if (option) setCurrentWeapon(option.weapon);
 
     const charRect = charEl.getBoundingClientRect();
     const btnRect = btnEl.getBoundingClientRect();
@@ -239,7 +241,7 @@ export function GameHub({ onSelectOption, activeSection }: GameHubProps) {
               variants={idleSwordVariants}
               style={{ fontSize: "1.5rem", filter: "drop-shadow(0 0 6px oklch(0.78 0.15 80 / 0.6))" }}
             >
-              🗡️
+              {currentWeapon}
             </motion.div>
           </div>
         </motion.div>
