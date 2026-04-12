@@ -6,10 +6,10 @@ interface JoinPartySectionProps {
 }
 
 const contactLinks = [
-  { icon: "📧", label: "EMAIL", value: "your.email@example.com", href: "mailto:your.email@example.com" },
-  { icon: "💼", label: "LINKEDIN", value: "/in/yourprofile", href: "https://linkedin.com/in/yourprofile" },
-  { icon: "🐙", label: "GITHUB", value: "@yourusername", href: "https://github.com/yourusername" },
-  { icon: "🐦", label: "TWITTER", value: "@yourhandle", href: "https://twitter.com/yourhandle" },
+  { icon: "📧", label: "EMAIL", value: "raghularumugam10@gmail.com", href: "mailto:raghularumugam10@gmail.com" },
+  { icon: "📱", label: "PHONE", value: "+91 93445 62641", href: "tel:+919344562641" },
+  { icon: "💼", label: "LINKEDIN", value: "/in/raghularumugam", href: "https://linkedin.com/in/raghularumugam" },
+  { icon: "🐙", label: "GITHUB", value: "@raghularumugam", href: "https://github.com/raghularumugam" },
 ];
 
 export function JoinPartySection({ onBack }: JoinPartySectionProps) {
@@ -20,7 +20,6 @@ export function JoinPartySection({ onBack }: JoinPartySectionProps) {
       animate={{ opacity: 1, scale: 1 }}
       exit={{ opacity: 0, scale: 0.8 }}
     >
-      {/* Header */}
       <motion.div
         className="flex items-center gap-4 mb-8"
         initial={{ y: -30, opacity: 0 }}
@@ -42,7 +41,6 @@ export function JoinPartySection({ onBack }: JoinPartySectionProps) {
         </div>
       </motion.div>
 
-      {/* Party invitation card */}
       <motion.div
         className="rpg-frame p-6 md:p-8 max-w-md w-full"
         initial={{ y: 40, opacity: 0 }}
@@ -105,6 +103,21 @@ export function JoinPartySection({ onBack }: JoinPartySectionProps) {
             </motion.a>
           ))}
         </div>
+
+        {/* Resume download inside party card */}
+        <motion.a
+          href="/RAGHUL_ARUMUGAM.pdf"
+          download
+          className="rpg-button mt-6 w-full block text-center"
+          whileHover={{ scale: 1.05 }}
+          whileTap={{ scale: 0.95 }}
+          style={{ textDecoration: "none" }}
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ delay: 1 }}
+        >
+          📜 DOWNLOAD RESUME
+        </motion.a>
 
         <motion.p
           className="pixel-body text-center text-sm mt-6"
