@@ -1,6 +1,7 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { motion } from "framer-motion";
 import swordsmanImg from "@/assets/swordsman.png";
+import { fetchSiteSetting } from "@/lib/supabase-queries";
 
 interface StatusSectionProps {
   onBack: () => void;
@@ -8,6 +9,13 @@ interface StatusSectionProps {
 
 export function StatusSection({ onBack }: StatusSectionProps) {
   const [flipped, setFlipped] = useState(false);
+  const [profilePicUrl, setProfilePicUrl] = useState<string | null>(null);
+
+  useEffect(() => {
+    fetchSiteSetting("profile_pic_url")
+      .then(setProfilePicUrl)
+      .catch(() => {});
+  }, []);
 
   const frontData = {
     title: "CURRENT STATUS",
@@ -44,18 +52,59 @@ export function StatusSection({ onBack }: StatusSectionProps) {
       exit={{ opacity: 0, scale: 0.8 }}
       transition={{ duration: 0.5, type: "spring" }}
     >
-      {/* Section header */}
+      {/* Section header with profile pic */}
       <motion.div
         className="flex items-center gap-4 mb-8"
         initial={{ y: -30, opacity: 0 }}
         animate={{ y: 0, opacity: 1 }}
       >
-        <img
-          src={swordsmanImg}
-          alt="Knight"
-          className="w-16 h-16 object-contain"
-          style={{ imageRendering: "pixelated" }}
-        />
+        {/* Profile picture - gaming style frame */}
+        <div className="relative">
+          <div
+            className="w-20 h-20 md:w-24 md:h-24 rounded-sm overflow-hidden"
+            style={{
+              border: "3px solid oklch(0.78 0.15 80)",
+              boxShadow: "0 0 15px oklch(0.78 0.15 80 / 0.4), inset 0 0 10px oklch(0 0 0 / 0.5)",
+            }}
+          >
+            {profilePicUrl ? (
+              <img
+                src={profilePicUrl}
+                alt="Profile"
+                className="w-full h-full object-cover"
+              />
+            ) : (
+              <div
+                className="w-full h-full flex items-center justify-center"
+                style={{ background: "linear-gradient(135deg, oklch(0.22 0.03 260), oklch(0.15 0.02 260))" }}
+              >
+                <img
+                  src={swordsmanImg}
+                  alt="Knight"
+                  className="w-14 h-14 md:w-16 md:h-16 object-contain"
+                  style={{ imageRendering: "pixelated" }}
+                />
+              </div>
+            )}
+          </div>
+          {/* Level badge */}
+          <div
+            className="absolute -bottom-2 -right-2 px-2 py-0.5 rounded-sm"
+            style={{
+              background: "linear-gradient(135deg, oklch(0.55 0.2 25), oklch(0.45 0.18 20))",
+              border: "2px solid oklch(0.78 0.15 80)",
+              boxShadow: "0 0 8px oklch(0.55 0.2 25 / 0.5)",
+            }}
+          >
+            <span className="pixel-text text-xs" style={{ color: "oklch(0.95 0.01 80)", fontSize: "7px" }}>
+              LV.99
+            </span>
+          </div>
+          {/* Corner decorations */}
+          <div className="absolute -top-1 -left-1 w-3 h-3" style={{ borderTop: "2px solid oklch(0.78 0.15 80)", borderLeft: "2px solid oklch(0.78 0.15 80)" }} />
+          <div className="absolute -top-1 -right-1 w-3 h-3" style={{ borderTop: "2px solid oklch(0.78 0.15 80)", borderRight: "2px solid oklch(0.78 0.15 80)" }} />
+        </div>
+
         <div>
           <h2
             className="pixel-text text-lg md:text-xl glow-gold"
@@ -99,10 +148,7 @@ export function StatusSection({ onBack }: StatusSectionProps) {
                 animate={{ x: 0, opacity: 1 }}
                 transition={{ delay: i * 0.08 }}
               >
-                <span
-                  className="pixel-text text-xs"
-                  style={{ color: "oklch(0.6 0.04 260)" }}
-                >
+                <span className="pixel-text text-xs" style={{ color: "oklch(0.6 0.04 260)" }}>
                   {item.label}
                 </span>
                 <div className="flex items-center gap-3">
@@ -125,7 +171,6 @@ export function StatusSection({ onBack }: StatusSectionProps) {
           </div>
         </motion.div>
 
-        {/* Flip hint */}
         <motion.p
           className="pixel-body text-sm text-center mt-6"
           style={{ color: "oklch(0.5 0.03 260)" }}
@@ -148,7 +193,6 @@ export function StatusSection({ onBack }: StatusSectionProps) {
         📜 DOWNLOAD RESUME
       </motion.a>
 
-      {/* Back button */}
       <motion.button
         className="rpg-button mt-4"
         onClick={onBack}
