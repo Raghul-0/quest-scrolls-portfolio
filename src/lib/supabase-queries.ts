@@ -61,7 +61,7 @@ export async function upsertSiteSetting(key: string, value: string) {
 export async function createProject(project: Partial<Project>): Promise<Project> {
   const { data, error } = await supabase
     .from("projects")
-    .insert(project)
+    .insert([project as any])
     .select()
     .single();
   if (error) throw error;
