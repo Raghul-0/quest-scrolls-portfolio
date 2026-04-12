@@ -9,38 +9,56 @@ interface QuestsSectionProps {
 const quests = [
   {
     id: 1,
-    title: "The E-Commerce Dungeon",
-    status: "COMPLETED",
-    description: "Built a full-stack e-commerce platform with payment integration, user authentication, and real-time inventory management.",
-    tech: ["React", "Node.js", "MongoDB", "Stripe"],
+    title: "BroSpace — Social Networking Platform",
+    status: "LIVE",
+    description: "Developed a live social networking platform enabling users to interact, share content, and connect with others. Real-time interactions, group chats, and user engagement tools.",
+    tech: ["React.js", "Node.js"],
     difficulty: "★★★★☆",
-    liveUrl: null,
+    liveUrl: "https://brospace.live",
   },
   {
     id: 2,
-    title: "The Social Realm",
-    status: "COMPLETED",
-    description: "Developed a social media dashboard with real-time analytics, post scheduling, and engagement tracking.",
-    tech: ["Next.js", "TypeScript", "PostgreSQL", "Chart.js"],
-    difficulty: "★★★☆☆",
+    title: "SkillLink — Job Matching Portal",
+    status: "ONGOING",
+    description: "Built a job portal connecting workers and employers based on skills and location. Features job posting, authentication, and smart filtering.",
+    tech: ["React.js", "Node.js"],
+    difficulty: "★★★★☆",
     liveUrl: null,
   },
   {
     id: 3,
-    title: "The Mobile Quest",
-    status: "COMPLETED",
-    description: "Created a cross-platform mobile app for task management with offline sync and push notifications.",
-    tech: ["React Native", "Firebase", "Redux"],
-    difficulty: "★★★★☆",
+    title: "Peplos — Custom Clothing Design",
+    status: "ONGOING",
+    description: "Developing an interactive web app allowing users to design and customize clothing with real-time visual feedback. Modern UI/UX and personalization features.",
+    tech: ["React.js", "Node.js"],
+    difficulty: "★★★☆☆",
     liveUrl: null,
   },
   {
     id: 4,
-    title: "The AI Artifact",
-    status: "IN PROGRESS",
-    description: "Building an AI-powered content generation tool with natural language processing and image generation.",
-    tech: ["Python", "OpenAI", "FastAPI", "React"],
+    title: "WiseWork — AI PPT Generator",
+    status: "COMPLETED",
+    description: "Created a web application that automatically generates presentations using AI-generated content and relevant images, reducing manual effort in slide creation.",
+    tech: ["HTML", "CSS", "JavaScript", "PHP"],
+    difficulty: "★★★☆☆",
+    liveUrl: null,
+  },
+  {
+    id: 5,
+    title: "EmoTune — AI Music Generation",
+    status: "COMPLETED",
+    description: "Developed a platform that generates songs using AI based on emotion, genre, and language. Includes playlists, user interaction, sharing, and downloads.",
+    tech: ["HTML", "CSS", "JavaScript", "Python", "Suno API"],
     difficulty: "★★★★★",
+    liveUrl: null,
+  },
+  {
+    id: 6,
+    title: "ECG — Voice Emotion Detection",
+    status: "COMPLETED",
+    description: "Built a machine learning model to detect human emotions from voice inputs using pitch and frequency features. Integrated with a web interface for real-time predictions.",
+    tech: ["Python", "Machine Learning"],
+    difficulty: "★★★★☆",
     liveUrl: null,
   },
 ];
@@ -63,7 +81,6 @@ export function QuestsSection({ onBack }: QuestsSectionProps) {
       animate={{ opacity: 1, scale: 1 }}
       exit={{ opacity: 0, scale: 0.8 }}
     >
-      {/* Header */}
       <motion.div
         className="flex items-center gap-4 mb-8"
         initial={{ y: -30, opacity: 0 }}
@@ -85,8 +102,7 @@ export function QuestsSection({ onBack }: QuestsSectionProps) {
         </div>
       </motion.div>
 
-      {/* Sand grid - buried quests */}
-      <div className="grid grid-cols-2 gap-4 max-w-xl w-full mb-8">
+      <div className="grid grid-cols-2 md:grid-cols-3 gap-4 max-w-2xl w-full mb-8">
         {quests.map((quest, i) => {
           const isRevealed = revealedQuests.includes(quest.id);
           return (
@@ -100,7 +116,6 @@ export function QuestsSection({ onBack }: QuestsSectionProps) {
               whileHover={{ scale: 1.05 }}
               whileTap={{ scale: 0.95 }}
             >
-              {/* Sand overlay */}
               <AnimatePresence>
                 {!isRevealed && (
                   <motion.div
@@ -125,18 +140,19 @@ export function QuestsSection({ onBack }: QuestsSectionProps) {
                 )}
               </AnimatePresence>
 
-              {/* Quest content underneath */}
               <div className="relative z-0">
                 <span
                   className="pixel-text text-xs block"
                   style={{
-                    color: quest.status === "COMPLETED" ? "oklch(0.6 0.18 155)" : "oklch(0.78 0.15 80)",
+                    color: quest.status === "COMPLETED" ? "oklch(0.6 0.18 155)" :
+                           quest.status === "LIVE" ? "oklch(0.65 0.2 140)" :
+                           "oklch(0.78 0.15 80)",
                   }}
                 >
                   {quest.status}
                 </span>
-                <span className="pixel-body text-lg block mt-1" style={{ color: "oklch(0.92 0.02 80)" }}>
-                  {quest.title}
+                <span className="pixel-body text-base block mt-1" style={{ color: "oklch(0.92 0.02 80)" }}>
+                  {quest.title.split("—")[0].trim()}
                 </span>
                 <span className="pixel-body text-sm block mt-1" style={{ color: "oklch(0.55 0.12 75)" }}>
                   {quest.difficulty}
@@ -147,7 +163,6 @@ export function QuestsSection({ onBack }: QuestsSectionProps) {
         })}
       </div>
 
-      {/* Selected quest details */}
       <AnimatePresence>
         {selectedQuest && (
           <motion.div
@@ -167,8 +182,12 @@ export function QuestsSection({ onBack }: QuestsSectionProps) {
               <span
                 className="pixel-text text-xs px-2 py-1 rounded"
                 style={{
-                  background: selectedQuest.status === "COMPLETED" ? "oklch(0.6 0.18 155 / 0.2)" : "oklch(0.78 0.15 80 / 0.2)",
-                  color: selectedQuest.status === "COMPLETED" ? "oklch(0.6 0.18 155)" : "oklch(0.78 0.15 80)",
+                  background: selectedQuest.status === "COMPLETED" ? "oklch(0.6 0.18 155 / 0.2)" :
+                              selectedQuest.status === "LIVE" ? "oklch(0.65 0.2 140 / 0.2)" :
+                              "oklch(0.78 0.15 80 / 0.2)",
+                  color: selectedQuest.status === "COMPLETED" ? "oklch(0.6 0.18 155)" :
+                         selectedQuest.status === "LIVE" ? "oklch(0.65 0.2 140)" :
+                         "oklch(0.78 0.15 80)",
                 }}
               >
                 {selectedQuest.status}

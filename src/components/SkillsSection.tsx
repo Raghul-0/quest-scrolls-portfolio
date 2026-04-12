@@ -8,22 +8,22 @@ interface SkillsSectionProps {
 }
 
 const technicalSkills = [
-  { name: "React / Next.js", level: 85 },
-  { name: "TypeScript", level: 80 },
-  { name: "Node.js", level: 75 },
-  { name: "Python", level: 70 },
-  { name: "CSS / Tailwind", level: 90 },
-  { name: "Git / DevOps", level: 65 },
-  { name: "Database / SQL", level: 70 },
+  { name: "Python", level: 85 },
+  { name: "JavaScript", level: 80 },
+  { name: "React.js", level: 82 },
+  { name: "Node.js", level: 78 },
+  { name: "HTML / CSS", level: 90 },
+  { name: "PHP", level: 65 },
+  { name: "Git / API", level: 70 },
 ];
 
 const softSkills = [
-  { name: "Problem Solving", level: 90 },
-  { name: "Communication", level: 80 },
+  { name: "Communication", level: 85 },
+  { name: "Quick Learner", level: 90 },
+  { name: "Problem Solving", level: 80 },
   { name: "Team Work", level: 85 },
-  { name: "Leadership", level: 70 },
   { name: "Creativity", level: 88 },
-  { name: "Time Management", level: 75 },
+  { name: "Leadership", level: 70 },
 ];
 
 type SkillForChart = { name: string; level: number };
@@ -31,7 +31,7 @@ type SkillForChart = { name: string; level: number };
 function SpiderChart({ skills, color }: { skills: SkillForChart[]; color: string }) {
   const cx = 150, cy = 150, r = 110;
   const n = skills.length;
-  const levels = [33, 66, 100]; // beginner, intermediate, master
+  const levels = [33, 66, 100];
 
   const getPoint = (index: number, value: number) => {
     const angle = (Math.PI * 2 * index) / n - Math.PI / 2;
@@ -48,7 +48,6 @@ function SpiderChart({ skills, color }: { skills: SkillForChart[]; color: string
 
   return (
     <svg viewBox="0 0 300 300" className="w-64 h-64 md:w-80 md:h-80">
-      {/* Grid levels */}
       {gridPolygons.map((points, i) => (
         <polygon
           key={i}
@@ -59,14 +58,10 @@ function SpiderChart({ skills, color }: { skills: SkillForChart[]; color: string
           opacity={0.5}
         />
       ))}
-
-      {/* Axes */}
       {skills.map((_, i) => {
         const p = getPoint(i, 100);
         return <line key={i} x1={cx} y1={cy} x2={p.x} y2={p.y} stroke="oklch(0.35 0.04 80)" strokeWidth="0.5" />;
       })}
-
-      {/* Data polygon */}
       <motion.polygon
         points={dataPolygon}
         fill={color.replace(")", " / 0.2)")}
@@ -77,8 +72,6 @@ function SpiderChart({ skills, color }: { skills: SkillForChart[]; color: string
         transition={{ duration: 0.8, type: "spring" }}
         style={{ transformOrigin: "center" }}
       />
-
-      {/* Data points */}
       {dataPoints.map((p, i) => (
         <motion.circle
           key={i}
@@ -91,8 +84,6 @@ function SpiderChart({ skills, color }: { skills: SkillForChart[]; color: string
           transition={{ delay: 0.5 + i * 0.1 }}
         />
       ))}
-
-      {/* Labels */}
       {skills.map((s, i) => {
         const p = getPoint(i, 125);
         return (
@@ -110,8 +101,6 @@ function SpiderChart({ skills, color }: { skills: SkillForChart[]; color: string
           </text>
         );
       })}
-
-      {/* Level labels */}
       <text x={cx + 5} y={cy - r * 0.33 + 3} fill="oklch(0.5 0.03 260)" fontSize="7" fontFamily="'VT323', monospace">Beginner</text>
       <text x={cx + 5} y={cy - r * 0.66 + 3} fill="oklch(0.5 0.03 260)" fontSize="7" fontFamily="'VT323', monospace">Intermediate</text>
       <text x={cx + 5} y={cy - r + 3} fill="oklch(0.5 0.03 260)" fontSize="7" fontFamily="'VT323', monospace">Master</text>
@@ -141,7 +130,6 @@ export function SkillsSection({ onBack }: SkillsSectionProps) {
       animate={{ opacity: 1, scale: 1 }}
       exit={{ opacity: 0, scale: 0.8 }}
     >
-      {/* Header */}
       <motion.div
         className="flex items-center gap-4 mb-8"
         initial={{ y: -30, opacity: 0 }}
@@ -163,7 +151,6 @@ export function SkillsSection({ onBack }: SkillsSectionProps) {
         </div>
       </motion.div>
 
-      {/* Two scrolls */}
       {!activeScroll && (
         <div className="flex gap-8 md:gap-12 mb-8">
           {[
@@ -199,7 +186,6 @@ export function SkillsSection({ onBack }: SkillsSectionProps) {
         </div>
       )}
 
-      {/* Skill list */}
       <AnimatePresence mode="wait">
         {activeScroll && !selectedSkill && (
           <motion.div
@@ -277,7 +263,6 @@ export function SkillsSection({ onBack }: SkillsSectionProps) {
           </motion.div>
         )}
 
-        {/* Spider chart */}
         {selectedSkill && (
           <motion.div
             key="chart"
@@ -304,7 +289,6 @@ export function SkillsSection({ onBack }: SkillsSectionProps) {
         )}
       </AnimatePresence>
 
-      {/* Back to menu */}
       {!activeScroll && (
         <motion.button
           className="rpg-button mt-8"

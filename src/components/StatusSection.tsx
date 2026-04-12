@@ -12,11 +12,11 @@ export function StatusSection({ onBack }: StatusSectionProps) {
   const frontData = {
     title: "CURRENT STATUS",
     items: [
-      { label: "NAME", value: "Your Name" },
-      { label: "CLASS", value: "Full-Stack Developer" },
-      { label: "LEVEL", value: "25" },
-      { label: "TITLE", value: "Code Knight" },
-      { label: "LOCATION", value: "Your City" },
+      { label: "NAME", value: "Raghul Arumugam" },
+      { label: "CLASS", value: "AI & Data Science" },
+      { label: "LEVEL", value: "B.Tech Student" },
+      { label: "TITLE", value: "Aspiring Developer" },
+      { label: "LOCATION", value: "Chennai, Tamil Nadu" },
       { label: "HP", value: "999/999", bar: 100 },
       { label: "MP", value: "450/500", bar: 90 },
     ],
@@ -25,11 +25,11 @@ export function StatusSection({ onBack }: StatusSectionProps) {
   const backData = {
     title: "BACKGROUND",
     items: [
-      { label: "ORIGIN", value: "Your School/University" },
-      { label: "GUILD", value: "Computer Science" },
-      { label: "TRAINING", value: "2019 - 2023" },
-      { label: "RANK", value: "Bachelor's Degree" },
-      { label: "PREV QUEST", value: "Internship at Company" },
+      { label: "ORIGIN", value: "Sri Sairam Institute of Technology" },
+      { label: "GUILD", value: "AI & Data Science" },
+      { label: "TRAINING", value: "2023 - 2027" },
+      { label: "RANK", value: "CGPA: 7.96 / 10.0" },
+      { label: "HSC", value: "91.5% — Vellore Govt. Model School" },
       { label: "ALIGNMENT", value: "Chaotic Creative" },
     ],
   };
@@ -136,9 +136,21 @@ export function StatusSection({ onBack }: StatusSectionProps) {
         </motion.p>
       </motion.div>
 
+      {/* Resume download */}
+      <motion.a
+        href="/RAGHUL_ARUMUGAM.pdf"
+        download
+        className="rpg-button mt-6 inline-block text-center"
+        whileHover={{ scale: 1.1 }}
+        whileTap={{ scale: 0.9 }}
+        style={{ textDecoration: "none" }}
+      >
+        📜 DOWNLOAD RESUME
+      </motion.a>
+
       {/* Back button */}
       <motion.button
-        className="rpg-button mt-8"
+        className="rpg-button mt-4"
         onClick={onBack}
         whileHover={{ scale: 1.1 }}
         whileTap={{ scale: 0.9 }}
