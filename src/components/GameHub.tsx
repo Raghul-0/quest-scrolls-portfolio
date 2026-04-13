@@ -1,7 +1,7 @@
 import { motion, useAnimation, AnimatePresence } from "framer-motion";
 import { useRef, useState, useCallback } from "react";
 import swordsmanImg from "@/assets/swordsman.png";
-import { playSwordSlash, playHitImpact } from "@/lib/sfx";
+import { playSwordSlash, playHitImpact, playChestOpen, playDashSteps } from "@/lib/sfx";
 
 interface GameHubProps {
   onSelectOption: (option: string) => void;
@@ -21,9 +21,13 @@ export function GameHub({ onSelectOption }: GameHubProps) {
   const [currentWeapon, setCurrentWeapon] = useState("🗡️");
   const [isAttacking, setIsAttacking] = useState(false);
   const [attackTarget, setAttackTarget] = useState<string | null>(null);
+  const [swordsmanX, setSwordsmanX] = useState(0);
   const swordControls = useAnimation();
   const lidControls = useAnimation();
-  const characterRef = useRef<HTMLDivElement>(null);
+  const swordsmanControls = useAnimation();
+  const optionRefs = useRef<Map<string, HTMLButtonElement>>(new Map());
+  const swordsmanRef = useRef<HTMLDivElement>(null);
+  const [facingLeft, setFacingLeft] = useState(false);
 
   const idleSwordVariants = {
     idle: {
@@ -32,26 +36,25 @@ export function GameHub({ onSelectOption }: GameHubProps) {
     },
   };
 
-  // Open the big chest and reveal options one by one
   const handleChestClick = useCallback(async () => {
     if (chestOpened) return;
     setChestOpened(true);
 
-    // Animate lid open
+    // Play chest opening sound
+    playChestOpen();
+
     await lidControls.start({
       rotateX: -130,
       y: -24,
       transition: { duration: 0.5, type: "spring", stiffness: 180, damping: 12 },
     });
 
-    // Reveal options one by one with delay
     for (let i = 0; i < menuOptions.length; i++) {
       await new Promise((r) => setTimeout(r, 300));
       setVisibleOptions((prev) => [...prev, i]);
     }
   }, [chestOpened, lidControls]);
 
-  // Swordsman attacks the selected option
   const handleOptionClick = useCallback(async (optionId: string) => {
     if (isAttacking) return;
     setIsAttacking(true);
@@ -60,6 +63,30 @@ export function GameHub({ onSelectOption }: GameHubProps) {
     const option = menuOptions.find((o) => o.id === optionId);
     if (option) setCurrentWeapon(option.weapon);
 
+    // Calculate dash target position
+    const targetEl = optionRefs.current.get(optionId);
+    const swordsmanEl = swordsmanRef.current;
+
+    if (targetEl && swordsmanEl) {
+      const targetRect = targetEl.getBoundingClientRect();
+      const swordsmanRect = swordsmanEl.getBoundingClientRect();
+      const targetCenterX = targetRect.left + targetRect.width / 2;
+      const swordsmanCenterX = swordsmanRect.left + swordsmanRect.width / 2;
+      const deltaX = targetCenterX - swordsmanCenterX;
+
+      // Face the target
+      setFacingLeft(deltaX < 0);
+
+      // Dash toward target
+      playDashSteps();
+      await swordsmanControls.start({
+        x: deltaX,
+        y: -(swordsmanRect.top - targetRect.bottom + 20),
+        transition: { duration: 0.3, ease: "easeIn" },
+      });
+    }
+
+    // Attack!
     playSwordSlash();
     await swordControls.start({
       rotate: [0, -70, 80, 0],
@@ -70,10 +97,18 @@ export function GameHub({ onSelectOption }: GameHubProps) {
     playHitImpact();
     await new Promise((r) => setTimeout(r, 250));
 
+    // Dash back
+    await swordsmanControls.start({
+      x: 0,
+      y: 0,
+      transition: { duration: 0.25, ease: "easeOut" },
+    });
+    setFacingLeft(false);
+
     setIsAttacking(false);
     setAttackTarget(null);
     onSelectOption(optionId);
-  }, [isAttacking, swordControls, onSelectOption]);
+  }, [isAttacking, swordControls, swordsmanControls, onSelectOption]);
 
   return (
     <div className="min-h-screen flex flex-col items-center justify-center relative px-4 py-16">
@@ -106,7 +141,6 @@ export function GameHub({ onSelectOption }: GameHubProps) {
             whileTap={{ scale: 0.95 }}
             style={{ perspective: "800px" }}
           >
-            {/* Glow pulse */}
             <motion.div
               className="absolute inset-0 rounded-lg blur-2xl"
               style={{ background: "oklch(0.78 0.15 80)" }}
@@ -118,7 +152,7 @@ export function GameHub({ onSelectOption }: GameHubProps) {
         )}
       </AnimatePresence>
 
-      {/* The opened chest stays as decoration */}
+      {/* Opened chest decoration */}
       {chestOpened && (
         <motion.div
           className="relative mb-6"
@@ -140,6 +174,7 @@ export function GameHub({ onSelectOption }: GameHubProps) {
             return (
               <motion.button
                 key={option.id}
+                ref={(el) => { if (el) optionRefs.current.set(option.id, el); }}
                 className="relative flex flex-col items-center cursor-pointer focus:outline-none group"
                 onClick={() => handleOptionClick(option.id)}
                 initial={{ opacity: 0, y: 60, scale: 0, rotate: -15 }}
@@ -154,15 +189,12 @@ export function GameHub({ onSelectOption }: GameHubProps) {
                 whileHover={{ scale: 1.1, y: -5 }}
                 whileTap={{ scale: 0.92 }}
               >
-                {/* Glow ring */}
                 <motion.div
                   className="absolute inset-0 rounded-2xl blur-xl"
                   style={{ background: option.color }}
                   animate={{ opacity: isTarget ? 0.8 : 0.2 }}
                   transition={{ duration: 0.2 }}
                 />
-
-                {/* Card */}
                 <div
                   className="relative w-28 h-32 md:w-36 md:h-40 rounded-xl flex flex-col items-center justify-center gap-2 border-2"
                   style={{
@@ -172,21 +204,13 @@ export function GameHub({ onSelectOption }: GameHubProps) {
                   }}
                 >
                   <span className="text-3xl md:text-4xl">{option.icon}</span>
-                  <span
-                    className="pixel-text text-xs md:text-sm"
-                    style={{ color: option.color }}
-                  >
+                  <span className="pixel-text text-xs md:text-sm" style={{ color: option.color }}>
                     {option.label}
                   </span>
-                  <span
-                    className="pixel-body text-xs"
-                    style={{ color: "oklch(0.55 0.03 260)" }}
-                  >
+                  <span className="pixel-body text-xs" style={{ color: "oklch(0.55 0.03 260)" }}>
                     {option.description}
                   </span>
                 </div>
-
-                {/* Hit flash */}
                 <AnimatePresence>
                   {isTarget && (
                     <motion.div
@@ -205,32 +229,34 @@ export function GameHub({ onSelectOption }: GameHubProps) {
         </AnimatePresence>
       </div>
 
-      {/* Swordsman */}
+      {/* Swordsman — dashes to targets */}
       <motion.div
-        ref={characterRef}
+        ref={swordsmanRef}
         className="mt-8 relative z-20"
         initial={{ opacity: 0, y: 30 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ delay: 0.5, type: "spring", damping: 12 }}
       >
-        <div className="relative">
-          <motion.img
-            src={swordsmanImg}
-            alt="Knight character"
-            className="w-20 h-20 md:w-28 md:h-28 object-contain"
-            style={{ imageRendering: "pixelated" }}
-            animate={!isAttacking ? { y: [0, -4, 0], rotate: [0, 1, 0, -1, 0] } : {}}
-            transition={!isAttacking ? { duration: 2, repeat: Infinity, ease: "easeInOut" } : {}}
-          />
-          <motion.div
-            className="absolute -right-2 top-1/4 origin-bottom-left"
-            animate={isAttacking ? swordControls : "idle"}
-            variants={idleSwordVariants}
-            style={{ fontSize: "1.5rem", filter: "drop-shadow(0 0 6px oklch(0.78 0.15 80 / 0.6))" }}
-          >
-            {currentWeapon}
-          </motion.div>
-        </div>
+        <motion.div animate={swordsmanControls} style={{ willChange: "transform" }}>
+          <div className="relative" style={{ transform: facingLeft ? "scaleX(-1)" : "scaleX(1)" }}>
+            <motion.img
+              src={swordsmanImg}
+              alt="Knight character"
+              className="w-20 h-20 md:w-28 md:h-28 object-contain"
+              style={{ imageRendering: "pixelated" }}
+              animate={!isAttacking ? { y: [0, -4, 0], rotate: [0, 1, 0, -1, 0] } : {}}
+              transition={!isAttacking ? { duration: 2, repeat: Infinity, ease: "easeInOut" } : {}}
+            />
+            <motion.div
+              className="absolute -right-2 top-1/4 origin-bottom-left"
+              animate={isAttacking ? swordControls : "idle"}
+              variants={idleSwordVariants}
+              style={{ fontSize: "1.5rem", filter: "drop-shadow(0 0 6px oklch(0.78 0.15 80 / 0.6))" }}
+            >
+              {currentWeapon}
+            </motion.div>
+          </div>
+        </motion.div>
       </motion.div>
 
       {/* Hint */}
@@ -251,7 +277,6 @@ export function GameHub({ onSelectOption }: GameHubProps) {
 function BigChest({ lidControls }: { lidControls: ReturnType<typeof useAnimation> }) {
   return (
     <div className="relative w-40 h-36 md:w-56 md:h-48">
-      {/* Chest body */}
       <div
         className="absolute bottom-0 left-1/2 -translate-x-1/2 w-full h-[58%] rounded-b-md"
         style={{
@@ -262,7 +287,6 @@ function BigChest({ lidControls }: { lidControls: ReturnType<typeof useAnimation
           boxShadow: "inset 0 -6px 0 oklch(0.25 0.08 50), inset 0 3px 0 oklch(0.5 0.1 60)",
         }}
       >
-        {/* Lock */}
         <div
           className="absolute top-0 left-1/2 -translate-x-1/2 -translate-y-1/2 w-7 h-7 rounded-sm z-10"
           style={{
@@ -271,10 +295,8 @@ function BigChest({ lidControls }: { lidControls: ReturnType<typeof useAnimation
             boxShadow: "0 0 12px oklch(0.78 0.15 80 / 0.5)",
           }}
         />
-        {/* Metal bands */}
         <div className="absolute top-[30%] left-0 right-0 h-[4px]" style={{ background: "oklch(0.55 0.12 75)" }} />
         <div className="absolute top-[65%] left-0 right-0 h-[4px]" style={{ background: "oklch(0.55 0.12 75)" }} />
-        {/* Rivets */}
         {[
           { top: "15%", left: "8%" },
           { top: "15%", right: "8%" },
@@ -284,16 +306,10 @@ function BigChest({ lidControls }: { lidControls: ReturnType<typeof useAnimation
           <div
             key={i}
             className="absolute w-3 h-3 rounded-full"
-            style={{
-              ...pos,
-              background: "oklch(0.7 0.13 80)",
-              boxShadow: "inset 0 1px 0 oklch(0.85 0.1 80), 0 1px 0 oklch(0.3 0.08 50)",
-            }}
+            style={{ ...pos, background: "oklch(0.7 0.13 80)", boxShadow: "inset 0 1px 0 oklch(0.85 0.1 80), 0 1px 0 oklch(0.3 0.08 50)" }}
           />
         ))}
       </div>
-
-      {/* Chest lid */}
       <motion.div
         className="absolute bottom-[53%] left-1/2 -translate-x-1/2 w-full h-[52%] origin-bottom"
         animate={lidControls}
@@ -310,18 +326,10 @@ function BigChest({ lidControls }: { lidControls: ReturnType<typeof useAnimation
           }}
         >
           <div className="absolute top-[45%] left-0 right-0 h-[4px]" style={{ background: "oklch(0.55 0.12 75)" }} />
-          <div
-            className="absolute w-3 h-3 rounded-full"
-            style={{ top: "25%", left: "8%", background: "oklch(0.7 0.13 80)", boxShadow: "inset 0 1px 0 oklch(0.85 0.1 80)" }}
-          />
-          <div
-            className="absolute w-3 h-3 rounded-full"
-            style={{ top: "25%", right: "8%", background: "oklch(0.7 0.13 80)", boxShadow: "inset 0 1px 0 oklch(0.85 0.1 80)" }}
-          />
+          <div className="absolute w-3 h-3 rounded-full" style={{ top: "25%", left: "8%", background: "oklch(0.7 0.13 80)", boxShadow: "inset 0 1px 0 oklch(0.85 0.1 80)" }} />
+          <div className="absolute w-3 h-3 rounded-full" style={{ top: "25%", right: "8%", background: "oklch(0.7 0.13 80)", boxShadow: "inset 0 1px 0 oklch(0.85 0.1 80)" }} />
         </div>
       </motion.div>
-
-      {/* Inner glow */}
       <motion.div
         className="absolute bottom-[35%] left-1/2 -translate-x-1/2 w-24 h-12 rounded-full blur-lg"
         style={{ background: "oklch(0.78 0.15 80)" }}

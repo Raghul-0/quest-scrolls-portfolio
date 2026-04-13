@@ -167,3 +167,87 @@ export function playSelectChime() {
     osc.stop(now + i * 0.06 + 0.2);
   });
 }
+
+/** Chest opening — creaky wood + magical sparkle */
+export function playChestOpen() {
+  const ctx = getCtx();
+  const now = ctx.currentTime;
+
+  // Creaky hinge — low frequency sweep
+  const creak = ctx.createOscillator();
+  creak.type = "sawtooth";
+  creak.frequency.setValueAtTime(60, now);
+  creak.frequency.exponentialRampToValueAtTime(180, now + 0.2);
+  creak.frequency.exponentialRampToValueAtTime(90, now + 0.35);
+
+  const creakGain = ctx.createGain();
+  creakGain.gain.setValueAtTime(0.15, now);
+  creakGain.gain.linearRampToValueAtTime(0.25, now + 0.15);
+  creakGain.gain.exponentialRampToValueAtTime(0.01, now + 0.4);
+
+  creak.connect(creakGain).connect(ctx.destination);
+  creak.start(now);
+  creak.stop(now + 0.4);
+
+  // Magic sparkle — ascending arpeggio
+  const sparkleNotes = [440, 554, 659, 880];
+  sparkleNotes.forEach((freq, i) => {
+    const osc = ctx.createOscillator();
+    osc.type = "sine";
+    osc.frequency.value = freq;
+
+    const gain = ctx.createGain();
+    const t = now + 0.15 + i * 0.08;
+    gain.gain.setValueAtTime(0.15, t);
+    gain.gain.exponentialRampToValueAtTime(0.01, t + 0.25);
+
+    osc.connect(gain).connect(ctx.destination);
+    osc.start(t);
+    osc.stop(t + 0.25);
+  });
+
+  // Shimmer noise
+  const bufLen = ctx.sampleRate * 0.3;
+  const buf = ctx.createBuffer(1, bufLen, ctx.sampleRate);
+  const d = buf.getChannelData(0);
+  for (let i = 0; i < bufLen; i++) {
+    d[i] = (Math.random() * 2 - 1) * Math.sin((i / bufLen) * Math.PI) * 0.5;
+  }
+  const noiseSrc = ctx.createBufferSource();
+  noiseSrc.buffer = buf;
+
+  const hpf = ctx.createBiquadFilter();
+  hpf.type = "highpass";
+  hpf.frequency.value = 4000;
+
+  const nGain = ctx.createGain();
+  nGain.gain.setValueAtTime(0.1, now + 0.1);
+  nGain.gain.exponentialRampToValueAtTime(0.01, now + 0.45);
+
+  noiseSrc.connect(hpf).connect(nGain).connect(ctx.destination);
+  noiseSrc.start(now + 0.1);
+  noiseSrc.stop(now + 0.45);
+
+  // Footstep dash sound
+}
+
+/** Quick footstep dash — rapid taps */
+export function playDashSteps() {
+  const ctx = getCtx();
+  const now = ctx.currentTime;
+
+  for (let i = 0; i < 4; i++) {
+    const t = now + i * 0.06;
+    const osc = ctx.createOscillator();
+    osc.type = "square";
+    osc.frequency.value = 100 + Math.random() * 40;
+
+    const gain = ctx.createGain();
+    gain.gain.setValueAtTime(0.12, t);
+    gain.gain.exponentialRampToValueAtTime(0.01, t + 0.04);
+
+    osc.connect(gain).connect(ctx.destination);
+    osc.start(t);
+    osc.stop(t + 0.04);
+  }
+}
