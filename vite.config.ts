@@ -14,11 +14,7 @@ export default defineConfig(({ mode }) => {
   return {
     define: envDefine,
     plugins: [
-      tanstackStart({
-        server: {
-          preset: "vercel",
-        },
-      }),
+      tanstackStart(),
       react(),
       tailwindcss(),
       tsconfigPaths({ projects: ["./tsconfig.json"] }),
