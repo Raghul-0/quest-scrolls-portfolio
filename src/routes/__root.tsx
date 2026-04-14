@@ -38,7 +38,7 @@ export const Route = createRootRoute({
       { property: "og:description", content: "An epic gaming-themed developer portfolio" },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
-      { name: "twitter:site", content: "@Lovable" },
+      { name: "twitter:site", content: "@raghulking15" },
     ],
     links: [
       {
