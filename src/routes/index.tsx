@@ -153,6 +153,8 @@ function Index() {
                 <GameHub
                   onSelectOption={handleSelectOption}
                   activeSection={activeSection}
+                  chestOpened={chestOpened}
+                  onChestOpen={() => setChestOpened(true)}
                 />
               </motion.div>
             )}
