@@ -27,7 +27,7 @@ function Index() {
   const [activeSection, setActiveSection] = useState<string | null>(null);
   const [transitioning, setTransitioning] = useState(false);
   const [pendingSection, setPendingSection] = useState<string | null>(null);
-
+  const [chestOpened, setChestOpened] = useState(false);
   const handleIntroComplete = useCallback(() => {
     setIntroComplete(true);
   }, []);
