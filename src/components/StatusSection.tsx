@@ -75,15 +75,17 @@ export function StatusSection({ onBack }: StatusSectionProps) {
               />
             ) : (
               <div
-                className="w-full h-full flex items-center justify-center"
+                className="w-full h-full flex flex-col items-center justify-center gap-1"
                 style={{ background: "linear-gradient(135deg, oklch(0.22 0.03 260), oklch(0.15 0.02 260))" }}
               >
-                <img
-                  src={swordsmanImg}
-                  alt="Knight"
-                  className="w-14 h-14 md:w-16 md:h-16 object-contain"
-                  style={{ imageRendering: "pixelated" }}
-                />
+                {/* Placeholder avatar silhouette */}
+                <svg width="40" height="40" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <circle cx="20" cy="14" r="8" fill="oklch(0.4 0.03 260)" />
+                  <ellipse cx="20" cy="34" rx="14" ry="10" fill="oklch(0.4 0.03 260)" />
+                </svg>
+                <span className="pixel-text" style={{ fontSize: "5px", color: "oklch(0.5 0.03 260)" }}>
+                  ADD PHOTO
+                </span>
               </div>
             )}
           </div>
