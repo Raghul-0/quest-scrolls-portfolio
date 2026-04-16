@@ -32,6 +32,9 @@ export default defineConfig(({ mode }) => {
         "@tanstack/query-core",
       ],
     },
+    ssr: {
+      noExternal: true,
+    },
     server: {
       host: "::",
       port: 8080,
