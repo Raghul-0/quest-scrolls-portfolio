@@ -9,18 +9,24 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
-import { Route as LoginRouteImport } from './routes/login'
-import { Route as AdminRouteImport } from './routes/admin'
+import { Route as RpgRouteImport } from './routes/rpg'
+import { Route as ProRouteImport } from './routes/pro'
+import { Route as BubblegumRouteImport } from './routes/bubblegum'
 import { Route as IndexRouteImport } from './routes/index'
 
-const LoginRoute = LoginRouteImport.update({
-  id: '/login',
-  path: '/login',
+const RpgRoute = RpgRouteImport.update({
+  id: '/rpg',
+  path: '/rpg',
   getParentRoute: () => rootRouteImport,
 } as any)
-const AdminRoute = AdminRouteImport.update({
-  id: '/admin',
-  path: '/admin',
+const ProRoute = ProRouteImport.update({
+  id: '/pro',
+  path: '/pro',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const BubblegumRoute = BubblegumRouteImport.update({
+  id: '/bubblegum',
+  path: '/bubblegum',
   getParentRoute: () => rootRouteImport,
 } as any)
 const IndexRoute = IndexRouteImport.update({
@@ -31,48 +37,59 @@ const IndexRoute = IndexRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
-  '/admin': typeof AdminRoute
-  '/login': typeof LoginRoute
+  '/bubblegum': typeof BubblegumRoute
+  '/pro': typeof ProRoute
+  '/rpg': typeof RpgRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
-  '/admin': typeof AdminRoute
-  '/login': typeof LoginRoute
+  '/bubblegum': typeof BubblegumRoute
+  '/pro': typeof ProRoute
+  '/rpg': typeof RpgRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
-  '/admin': typeof AdminRoute
-  '/login': typeof LoginRoute
+  '/bubblegum': typeof BubblegumRoute
+  '/pro': typeof ProRoute
+  '/rpg': typeof RpgRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/admin' | '/login'
+  fullPaths: '/' | '/bubblegum' | '/pro' | '/rpg'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/admin' | '/login'
-  id: '__root__' | '/' | '/admin' | '/login'
+  to: '/' | '/bubblegum' | '/pro' | '/rpg'
+  id: '__root__' | '/' | '/bubblegum' | '/pro' | '/rpg'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
-  AdminRoute: typeof AdminRoute
-  LoginRoute: typeof LoginRoute
+  BubblegumRoute: typeof BubblegumRoute
+  ProRoute: typeof ProRoute
+  RpgRoute: typeof RpgRoute
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
-    '/login': {
-      id: '/login'
-      path: '/login'
-      fullPath: '/login'
-      preLoaderRoute: typeof LoginRouteImport
+    '/rpg': {
+      id: '/rpg'
+      path: '/rpg'
+      fullPath: '/rpg'
+      preLoaderRoute: typeof RpgRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/admin': {
-      id: '/admin'
-      path: '/admin'
-      fullPath: '/admin'
-      preLoaderRoute: typeof AdminRouteImport
+    '/pro': {
+      id: '/pro'
+      path: '/pro'
+      fullPath: '/pro'
+      preLoaderRoute: typeof ProRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/bubblegum': {
+      id: '/bubblegum'
+      path: '/bubblegum'
+      fullPath: '/bubblegum'
+      preLoaderRoute: typeof BubblegumRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/': {
@@ -87,8 +104,9 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
-  AdminRoute: AdminRoute,
-  LoginRoute: LoginRoute,
+  BubblegumRoute: BubblegumRoute,
+  ProRoute: ProRoute,
+  RpgRoute: RpgRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

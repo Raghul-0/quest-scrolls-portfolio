@@ -1,210 +1,133 @@
-import { createFileRoute } from "@tanstack/react-router";
-import { useState, useCallback } from "react";
-import { AnimatePresence, motion } from "framer-motion";
-import { playParallaxTransition, playSelectChime } from "@/lib/sfx";
-import { IntroAnimation } from "@/components/IntroAnimation";
-import { GameHub } from "@/components/GameHub";
-import { StatusSection } from "@/components/StatusSection";
-import { SkillsSection } from "@/components/SkillsSection";
-import { QuestsSection } from "@/components/QuestsSection";
-import { JoinPartySection } from "@/components/JoinPartySection";
-import { ParallaxBackground } from "@/components/ParallaxBackground";
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { motion } from "framer-motion";
 
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "RPG Portfolio — Choose Your Path" },
-      { name: "description", content: "An epic gaming-themed developer portfolio. Explore my skills, projects, and quest log." },
-      { property: "og:title", content: "RPG Portfolio — Choose Your Path" },
-      { property: "og:description", content: "An epic gaming-themed developer portfolio." },
+      { title: "Raghul Arumugam — Portfolio · Choose Your Experience" },
+      { name: "description", content: "Three ways to explore the work of Raghul Arumugam — an RPG quest, a Y2K bubblegum scrapbook, and a cinematic professional showcase." },
+      { property: "og:title", content: "Raghul Arumugam — Portfolio" },
+      { property: "og:description", content: "Pick a portfolio experience: RPG, Bubblegum, or Cinematic Pro." },
     ],
   }),
-  component: Index,
+  component: Chooser,
 });
 
-function Index() {
-  const [introComplete, setIntroComplete] = useState(false);
-  const [activeSection, setActiveSection] = useState<string | null>(null);
-  const [transitioning, setTransitioning] = useState(false);
-  const [pendingSection, setPendingSection] = useState<string | null>(null);
-  const [chestOpened, setChestOpened] = useState(false);
-  const handleIntroComplete = useCallback(() => {
-    setIntroComplete(true);
-  }, []);
+const variants = [
+  {
+    to: "/rpg",
+    name: "RPG QUEST",
+    tag: "16-bit · Pixel art",
+    blurb: "Open the treasure chest. Slash through menus with a sword. Read my CV like a video-game stat sheet.",
+    gradient: "linear-gradient(135deg, #f59e0b, #b45309 45%, #1e1b4b)",
+    accent: "#f59e0b",
+    art: "⚔️",
+  },
+  {
+    to: "/bubblegum",
+    name: "BUBBLEGUM",
+    tag: "Y2K · Playful",
+    blurb: "Hot pink, electric blue, sparkles and chrome. The portfolio that throws glitter at you.",
+    gradient: "linear-gradient(135deg, #ff3d8b, #ff6bcb 45%, #4cc9f0)",
+    accent: "#ff3d8b",
+    art: "💖",
+  },
+  {
+    to: "/pro",
+    name: "CINEMATIC PRO",
+    tag: "Single-page · Professional",
+    blurb: "Watch a laptop fall, shatter into parts, and reassemble in a hand. Then scroll through the real work.",
+    gradient: "linear-gradient(135deg, #0f172a, #1e293b 45%, #38bdf8)",
+    accent: "#38bdf8",
+    art: "💻",
+  },
+];
 
-  const handleSelectOption = (option: string) => {
-    // Start parallax transition with sound
-    playParallaxTransition();
-    playSelectChime();
-    setTransitioning(true);
-    setPendingSection(option);
-
-    // After transition animation completes, show the section
-    setTimeout(() => {
-      setActiveSection(option);
-      setTransitioning(false);
-      setPendingSection(null);
-    }, 900);
-  };
-
-  const handleBack = () => {
-    setTransitioning(true);
-    setPendingSection(null);
-
-    setTimeout(() => {
-      setActiveSection(null);
-      setTransitioning(false);
-    }, 700);
-  };
-
-  // Get section theme color for transition
-  const getSectionColor = (id: string | null) => {
-    switch (id) {
-      case "status": return "oklch(0.55 0.2 25)";
-      case "skills": return "oklch(0.55 0.2 290)";
-      case "quests": return "oklch(0.6 0.18 155)";
-      case "party": return "oklch(0.78 0.15 80)";
-      default: return "oklch(0.08 0.02 260)";
-    }
-  };
-
+function Chooser() {
   return (
-    <div className="relative min-h-screen overflow-hidden">
-      <ParallaxBackground />
+    <div
+      className="min-h-screen flex flex-col items-center justify-center px-6 py-16"
+      style={{ background: "radial-gradient(ellipse at top, #1e1b4b, #050816 70%)" }}
+    >
+      <motion.div
+        className="text-center mb-12 max-w-2xl"
+        initial={{ opacity: 0, y: -24 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.7 }}
+      >
+        <p
+          className="uppercase tracking-[0.4em] text-xs mb-4"
+          style={{ color: "#94a3b8", fontFamily: "ui-monospace, 'SF Mono', monospace" }}
+        >
+          Raghul Arumugam · Portfolio
+        </p>
+        <h1
+          className="text-4xl md:text-6xl font-bold text-white mb-4"
+          style={{ fontFamily: "'Inter', system-ui, sans-serif", letterSpacing: "-0.03em" }}
+        >
+          Choose your experience.
+        </h1>
+        <p className="text-base md:text-lg" style={{ color: "#94a3b8" }}>
+          Same person. Three completely different ways of showing the work.
+        </p>
+      </motion.div>
 
-      {/* Parallax transition overlay */}
-      <AnimatePresence>
-        {transitioning && (
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-6 max-w-6xl w-full">
+        {variants.map((v, i) => (
           <motion.div
-            className="fixed inset-0 z-50 pointer-events-none"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.3 }}
+            key={v.to}
+            initial={{ opacity: 0, y: 40 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.15 + i * 0.12, type: "spring", damping: 18 }}
           >
-            {/* Multiple parallax layers zooming in at different speeds */}
-            <motion.div
-              className="absolute inset-0"
-              style={{ background: `radial-gradient(circle at center, transparent 0%, ${getSectionColor(pendingSection)} 80%)` }}
-              initial={{ scale: 0.5, opacity: 0 }}
-              animate={{ scale: [0.5, 3], opacity: [0, 0.6, 0.8, 0] }}
-              transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] }}
-            />
-            <motion.div
-              className="absolute inset-0"
-              style={{ background: "radial-gradient(circle at center, oklch(0.08 0.02 260) 0%, transparent 60%)" }}
-              initial={{ scale: 5, opacity: 0 }}
-              animate={{ scale: [5, 1], opacity: [0, 1, 1, 0] }}
-              transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] }}
-            />
-
-            {/* Speed lines */}
-            {Array.from({ length: 12 }).map((_, i) => (
-              <motion.div
-                key={i}
-                className="absolute top-1/2 left-1/2"
-                style={{
-                  width: 2,
-                  height: "40vh",
-                  background: `linear-gradient(to bottom, transparent, ${getSectionColor(pendingSection)}, transparent)`,
-                  transformOrigin: "top center",
-                  rotate: `${i * 30}deg`,
-                }}
-                initial={{ scaleY: 0, opacity: 0 }}
-                animate={{ scaleY: [0, 1, 0], opacity: [0, 0.5, 0] }}
-                transition={{ duration: 0.6, delay: 0.1 + i * 0.02 }}
-              />
-            ))}
-
-            {/* Central flash */}
-            <motion.div
-              className="absolute inset-0 flex items-center justify-center"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: [0, 1, 0] }}
-              transition={{ duration: 0.5, delay: 0.3 }}
+            <Link
+              to={v.to}
+              className="block group relative overflow-hidden rounded-2xl p-8 h-full border border-white/10 transition-transform duration-300 hover:-translate-y-2"
+              style={{ background: v.gradient, textDecoration: "none" }}
             >
-              <motion.div
-                className="w-4 h-4 rounded-full"
-                style={{ background: "white", boxShadow: `0 0 60px 30px ${getSectionColor(pendingSection)}, 0 0 120px 60px white` }}
-                initial={{ scale: 0 }}
-                animate={{ scale: [0, 1, 8], opacity: [1, 1, 0] }}
-                transition={{ duration: 0.6, delay: 0.2 }}
+              <div
+                className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-500"
+                style={{ background: `radial-gradient(circle at 50% 0%, ${v.accent}55, transparent 60%)` }}
               />
-            </motion.div>
+              <div className="relative">
+                <div className="text-6xl mb-6 drop-shadow-lg">{v.art}</div>
+                <p
+                  className="uppercase tracking-[0.3em] text-[10px] mb-2"
+                  style={{ color: "rgba(255,255,255,0.7)" }}
+                >
+                  {v.tag}
+                </p>
+                <h2
+                  className="text-2xl font-bold text-white mb-3"
+                  style={{ fontFamily: "'Inter', system-ui, sans-serif", letterSpacing: "-0.02em" }}
+                >
+                  {v.name}
+                </h2>
+                <p className="text-sm leading-relaxed mb-8" style={{ color: "rgba(255,255,255,0.85)" }}>
+                  {v.blurb}
+                </p>
+                <span
+                  className="inline-flex items-center gap-2 text-sm font-semibold text-white"
+                  style={{ textShadow: `0 0 14px ${v.accent}` }}
+                >
+                  Enter
+                  <span className="transition-transform group-hover:translate-x-1">→</span>
+                </span>
+              </div>
+            </Link>
           </motion.div>
-        )}
-      </AnimatePresence>
+        ))}
+      </div>
 
-      {/* Intro */}
-      {!introComplete && <IntroAnimation onComplete={handleIntroComplete} />}
-
-      {/* Main content */}
-      {introComplete && (
-        <div className="relative z-10">
-          <AnimatePresence mode="wait">
-            {!activeSection && !transitioning && (
-              <motion.div
-                key="hub"
-                initial={{ opacity: 0, scale: 0.9 }}
-                animate={{ opacity: 1, scale: 1 }}
-                exit={{ opacity: 0, scale: 1.1 }}
-                transition={{ duration: 0.4 }}
-              >
-                <GameHub
-                  onSelectOption={handleSelectOption}
-                  activeSection={activeSection}
-                  chestOpened={chestOpened}
-                  onChestOpen={() => setChestOpened(true)}
-                />
-              </motion.div>
-            )}
-            {activeSection === "status" && !transitioning && (
-              <motion.div
-                key="status"
-                initial={{ opacity: 0, scale: 0.8, y: 30 }}
-                animate={{ opacity: 1, scale: 1, y: 0 }}
-                exit={{ opacity: 0, scale: 0.9 }}
-                transition={{ duration: 0.5, type: "spring", damping: 20 }}
-              >
-                <StatusSection onBack={handleBack} />
-              </motion.div>
-            )}
-            {activeSection === "skills" && !transitioning && (
-              <motion.div
-                key="skills"
-                initial={{ opacity: 0, scale: 0.8, y: 30 }}
-                animate={{ opacity: 1, scale: 1, y: 0 }}
-                exit={{ opacity: 0, scale: 0.9 }}
-                transition={{ duration: 0.5, type: "spring", damping: 20 }}
-              >
-                <SkillsSection onBack={handleBack} />
-              </motion.div>
-            )}
-            {activeSection === "quests" && !transitioning && (
-              <motion.div
-                key="quests"
-                initial={{ opacity: 0, scale: 0.8, y: 30 }}
-                animate={{ opacity: 1, scale: 1, y: 0 }}
-                exit={{ opacity: 0, scale: 0.9 }}
-                transition={{ duration: 0.5, type: "spring", damping: 20 }}
-              >
-                <QuestsSection onBack={handleBack} />
-              </motion.div>
-            )}
-            {activeSection === "party" && !transitioning && (
-              <motion.div
-                key="party"
-                initial={{ opacity: 0, scale: 0.8, y: 30 }}
-                animate={{ opacity: 1, scale: 1, y: 0 }}
-                exit={{ opacity: 0, scale: 0.9 }}
-                transition={{ duration: 0.5, type: "spring", damping: 20 }}
-              >
-                <JoinPartySection onBack={handleBack} />
-              </motion.div>
-            )}
-          </AnimatePresence>
-        </div>
-      )}
+      <motion.p
+        className="mt-12 text-xs"
+        style={{ color: "#64748b" }}
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        transition={{ delay: 0.8 }}
+      >
+        Crafted by Raghul Arumugam · Chennai
+      </motion.p>
     </div>
   );
 }

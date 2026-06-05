@@ -1,66 +1,22 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import archaeologistImg from "@/assets/archaeologist.png";
-import { fetchProjects, fetchProjectImages } from "@/lib/supabase-queries";
-import { ProjectDetailPopup } from "@/components/ProjectDetailPopup";
-import type { Project, ProjectImage } from "@/lib/supabase-queries";
+import { projects, type PortfolioProject } from "@/content/portfolio";
 
 interface QuestsSectionProps {
   onBack: () => void;
 }
 
-// Fallback quests if database is empty
-const fallbackQuests: Project[] = [
-  { id: "1", title: "BroSpace — Social Networking Platform", description: "Developed a live social networking platform enabling users to interact, share content, and connect with others.", tech_stack: ["React.js", "Node.js"], live_url: "https://brospace.live", github_url: null, display_order: 0, featured: true, created_at: "", updated_at: "" },
-  { id: "2", title: "SkillLink — Job Matching Portal", description: "Built a job portal connecting workers and employers based on skills and location.", tech_stack: ["React.js", "Node.js"], live_url: null, github_url: null, display_order: 1, featured: false, created_at: "", updated_at: "" },
-  { id: "3", title: "Peplos — Custom Clothing Design", description: "Developing an interactive web app allowing users to design and customize clothing with real-time visual feedback.", tech_stack: ["React.js", "Node.js"], live_url: null, github_url: null, display_order: 2, featured: false, created_at: "", updated_at: "" },
-  { id: "4", title: "WiseWork — AI PPT Generator", description: "Created a web application that automatically generates presentations using AI.", tech_stack: ["HTML", "CSS", "JavaScript", "PHP"], live_url: null, github_url: null, display_order: 3, featured: false, created_at: "", updated_at: "" },
-  { id: "5", title: "EmoTune — AI Music Generation", description: "Developed a platform that generates songs using AI based on emotion, genre, and language.", tech_stack: ["HTML", "CSS", "JavaScript", "Python", "Suno API"], live_url: null, github_url: null, display_order: 4, featured: false, created_at: "", updated_at: "" },
-  { id: "6", title: "ECG — Voice Emotion Detection", description: "Built a machine learning model to detect human emotions from voice inputs.", tech_stack: ["Python", "Machine Learning"], live_url: null, github_url: null, display_order: 5, featured: false, created_at: "", updated_at: "" },
-];
-
 export function QuestsSection({ onBack }: QuestsSectionProps) {
-  const [quests, setQuests] = useState<Project[]>([]);
   const [revealedQuests, setRevealedQuests] = useState<string[]>([]);
-  const [selectedQuest, setSelectedQuest] = useState<Project | null>(null);
-  const [selectedImages, setSelectedImages] = useState<ProjectImage[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [selectedQuest, setSelectedQuest] = useState<PortfolioProject | null>(null);
 
-  useEffect(() => {
-    fetchProjects()
-      .then((data) => setQuests(data.length > 0 ? data : fallbackQuests))
-      .catch(() => setQuests(fallbackQuests))
-      .finally(() => setLoading(false));
-  }, []);
-
-  const digQuest = async (quest: Project) => {
+  const digQuest = (quest: PortfolioProject) => {
     if (!revealedQuests.includes(quest.id)) {
-      setRevealedQuests([...revealedQuests, quest.id]);
-    }
-    // Fetch images for this project
-    try {
-      const images = await fetchProjectImages(quest.id);
-      setSelectedImages(images);
-    } catch {
-      setSelectedImages([]);
+      setRevealedQuests((p) => [...p, quest.id]);
     }
     setSelectedQuest(quest);
   };
-
-  if (loading) {
-    return (
-      <div className="min-h-screen flex items-center justify-center">
-        <motion.p
-          className="pixel-text text-sm"
-          style={{ color: "oklch(0.78 0.15 80)" }}
-          animate={{ opacity: [0.3, 1, 0.3] }}
-          transition={{ duration: 1.5, repeat: Infinity }}
-        >
-          Loading quests...
-        </motion.p>
-      </div>
-    );
-  }
 
   return (
     <motion.div
@@ -91,16 +47,16 @@ export function QuestsSection({ onBack }: QuestsSectionProps) {
       </motion.div>
 
       <div className="grid grid-cols-2 md:grid-cols-3 gap-4 max-w-2xl w-full mb-8">
-        {quests.map((quest, i) => {
+        {projects.map((quest, i) => {
           const isRevealed = revealedQuests.includes(quest.id);
           return (
             <motion.button
               key={quest.id}
               onClick={() => digQuest(quest)}
-              className="rpg-frame p-4 cursor-pointer relative overflow-hidden"
+              className="rpg-frame p-4 cursor-pointer relative overflow-hidden text-left"
               initial={{ opacity: 0, y: 30 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.3 + i * 0.15 }}
+              transition={{ delay: 0.3 + i * 0.12 }}
               whileHover={{ scale: 1.05 }}
               whileTap={{ scale: 0.95 }}
             >
@@ -108,9 +64,7 @@ export function QuestsSection({ onBack }: QuestsSectionProps) {
                 {!isRevealed && (
                   <motion.div
                     className="absolute inset-0 flex items-center justify-center z-10"
-                    style={{
-                      background: "linear-gradient(135deg, oklch(0.45 0.08 75), oklch(0.35 0.06 70))",
-                    }}
+                    style={{ background: "linear-gradient(135deg, oklch(0.45 0.08 75), oklch(0.35 0.06 70))" }}
                     exit={{ opacity: 0, scale: 1.5, filter: "blur(10px)" }}
                     transition={{ duration: 0.5 }}
                   >
@@ -127,9 +81,7 @@ export function QuestsSection({ onBack }: QuestsSectionProps) {
               <div className="relative z-0">
                 <span
                   className="pixel-text text-xs block"
-                  style={{
-                    color: quest.featured ? "oklch(0.65 0.2 140)" : "oklch(0.6 0.18 155)",
-                  }}
+                  style={{ color: quest.featured ? "oklch(0.65 0.2 140)" : "oklch(0.6 0.18 155)" }}
                 >
                   {quest.featured ? "★ FEATURED" : "QUEST"}
                 </span>
@@ -137,7 +89,7 @@ export function QuestsSection({ onBack }: QuestsSectionProps) {
                   {quest.title.split("—")[0].trim()}
                 </span>
                 <span className="pixel-body text-sm block mt-1" style={{ color: "oklch(0.55 0.12 75)" }}>
-                  {quest.tech_stack.slice(0, 3).join(", ")}
+                  {quest.tech.slice(0, 3).join(", ")}
                 </span>
               </div>
             </motion.button>
@@ -145,17 +97,56 @@ export function QuestsSection({ onBack }: QuestsSectionProps) {
         })}
       </div>
 
-      {/* Project detail popup */}
       <AnimatePresence>
         {selectedQuest && (
-          <ProjectDetailPopup
-            project={selectedQuest}
-            images={selectedImages}
-            onClose={() => {
-              setSelectedQuest(null);
-              setSelectedImages([]);
-            }}
-          />
+          <motion.div
+            className="fixed inset-0 z-50 flex items-center justify-center p-4"
+            style={{ background: "oklch(0 0 0 / 0.7)" }}
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            onClick={() => setSelectedQuest(null)}
+          >
+            <motion.div
+              className="rpg-frame p-6 max-w-md w-full"
+              initial={{ scale: 0.7, y: 30 }}
+              animate={{ scale: 1, y: 0 }}
+              exit={{ scale: 0.7, y: 30 }}
+              onClick={(e) => e.stopPropagation()}
+            >
+              <h3 className="pixel-text text-sm mb-3" style={{ color: "oklch(0.78 0.15 80)" }}>
+                {selectedQuest.title}
+              </h3>
+              <p className="pixel-body text-base mb-4" style={{ color: "oklch(0.85 0.03 80)" }}>
+                {selectedQuest.description}
+              </p>
+              <div className="flex flex-wrap gap-2 mb-4">
+                {selectedQuest.tech.map((t) => (
+                  <span
+                    key={t}
+                    className="pixel-text text-xs px-2 py-1"
+                    style={{ background: "oklch(0.2 0.03 260)", color: "oklch(0.78 0.15 80)", border: "1px solid oklch(0.3 0.03 260)" }}
+                  >
+                    {t}
+                  </span>
+                ))}
+              </div>
+              {selectedQuest.liveUrl && (
+                <a
+                  href={selectedQuest.liveUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="rpg-button inline-block mr-2"
+                  style={{ textDecoration: "none" }}
+                >
+                  🌐 LIVE
+                </a>
+              )}
+              <button className="rpg-button" onClick={() => setSelectedQuest(null)}>
+                CLOSE
+              </button>
+            </motion.div>
+          </motion.div>
         )}
       </AnimatePresence>
 
