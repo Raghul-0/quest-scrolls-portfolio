@@ -1,7 +1,6 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { motion } from "framer-motion";
 import swordsmanImg from "@/assets/swordsman.png";
-import { fetchSiteSetting } from "@/lib/supabase-queries";
 
 interface StatusSectionProps {
   onBack: () => void;
@@ -9,13 +8,7 @@ interface StatusSectionProps {
 
 export function StatusSection({ onBack }: StatusSectionProps) {
   const [flipped, setFlipped] = useState(false);
-  const [profilePicUrl, setProfilePicUrl] = useState<string | null>(null);
-
-  useEffect(() => {
-    fetchSiteSetting("profile_pic_url")
-      .then(setProfilePicUrl)
-      .catch(() => {});
-  }, []);
+  const profilePicUrl: string | null = null;
 
   const frontData = {
     title: "CURRENT STATUS",
