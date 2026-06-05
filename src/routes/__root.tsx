@@ -41,9 +41,10 @@ export const Route = createRootRoute({
       { name: "twitter:site", content: "@raghulking15" },
     ],
     links: [
+      { rel: "stylesheet", href: appCss },
       {
         rel: "stylesheet",
-        href: appCss,
+        href: "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Bungee&family=Quicksand:wght@400;600;700&display=swap",
       },
     ],
   }),

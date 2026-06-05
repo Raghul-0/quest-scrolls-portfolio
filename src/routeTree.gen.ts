@@ -10,11 +10,23 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as RpgRouteImport } from './routes/rpg'
+import { Route as ProRouteImport } from './routes/pro'
+import { Route as BubblegumRouteImport } from './routes/bubblegum'
 import { Route as IndexRouteImport } from './routes/index'
 
 const RpgRoute = RpgRouteImport.update({
   id: '/rpg',
   path: '/rpg',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ProRoute = ProRouteImport.update({
+  id: '/pro',
+  path: '/pro',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const BubblegumRoute = BubblegumRouteImport.update({
+  id: '/bubblegum',
+  path: '/bubblegum',
   getParentRoute: () => rootRouteImport,
 } as any)
 const IndexRoute = IndexRouteImport.update({
@@ -25,27 +37,35 @@ const IndexRoute = IndexRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/bubblegum': typeof BubblegumRoute
+  '/pro': typeof ProRoute
   '/rpg': typeof RpgRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/bubblegum': typeof BubblegumRoute
+  '/pro': typeof ProRoute
   '/rpg': typeof RpgRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/bubblegum': typeof BubblegumRoute
+  '/pro': typeof ProRoute
   '/rpg': typeof RpgRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/rpg'
+  fullPaths: '/' | '/bubblegum' | '/pro' | '/rpg'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/rpg'
-  id: '__root__' | '/' | '/rpg'
+  to: '/' | '/bubblegum' | '/pro' | '/rpg'
+  id: '__root__' | '/' | '/bubblegum' | '/pro' | '/rpg'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  BubblegumRoute: typeof BubblegumRoute
+  ProRoute: typeof ProRoute
   RpgRoute: typeof RpgRoute
 }
 
@@ -56,6 +76,20 @@ declare module '@tanstack/react-router' {
       path: '/rpg'
       fullPath: '/rpg'
       preLoaderRoute: typeof RpgRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/pro': {
+      id: '/pro'
+      path: '/pro'
+      fullPath: '/pro'
+      preLoaderRoute: typeof ProRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/bubblegum': {
+      id: '/bubblegum'
+      path: '/bubblegum'
+      fullPath: '/bubblegum'
+      preLoaderRoute: typeof BubblegumRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/': {
@@ -70,6 +104,8 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  BubblegumRoute: BubblegumRoute,
+  ProRoute: ProRoute,
   RpgRoute: RpgRoute,
 }
 export const routeTree = rootRouteImport
