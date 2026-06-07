@@ -1,7 +1,21 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useEffect, useRef, useState } from "react";
-import { motion, AnimatePresence, useScroll, useTransform } from "framer-motion";
-import { profile, technicalSkills, softSkills, projects, contactLinks } from "@/content/portfolio";
+import { useEffect, useMemo, useRef, useState } from "react";
+import {
+  motion,
+  AnimatePresence,
+  useScroll,
+  useTransform,
+  useMotionValue,
+  useSpring,
+  useMotionValueEvent,
+} from "framer-motion";
+import {
+  profile,
+  technicalSkills,
+  softSkills,
+  projects,
+  contactLinks,
+} from "@/content/portfolio";
 
 export const Route = createFileRoute("/pro")({
   head: () => ({
@@ -16,13 +30,106 @@ export const Route = createFileRoute("/pro")({
 });
 
 const ACCENT = "#38bdf8";
-const BG = "#0a0f1c";
+const ACCENT2 = "#a78bfa";
+const BG = "#070b15";
 
-/* -----------------------  Laptop Assembly Animation  ----------------------- */
-/* A 7-stage cinematic intro:
-   0 fall  → 1 land  → 2 explode  → 3 parts scatter  → 4 hand swoops in
-   5 hand grabs & recomposes  → 6 lid opens, screen lights up.            */
+/* =========================================================================
+   STAGE 1 — Cinematic preloader (0→100 with mask reveal)
+   ========================================================================= */
+function Preloader({ onDone }: { onDone: () => void }) {
+  const [pct, setPct] = useState(0);
+  const [exiting, setExiting] = useState(false);
 
+  useEffect(() => {
+    let raf = 0;
+    let start = 0;
+    const duration = 1800;
+    const tick = (t: number) => {
+      if (!start) start = t;
+      const p = Math.min(1, (t - start) / duration);
+      const eased = 1 - Math.pow(1 - p, 3);
+      setPct(Math.round(eased * 100));
+      if (p < 1) raf = requestAnimationFrame(tick);
+      else {
+        setExiting(true);
+        setTimeout(onDone, 900);
+      }
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [onDone]);
+
+  return (
+    <motion.div
+      className="fixed inset-0 z-[70] flex items-end justify-between px-10 pb-10"
+      style={{ background: BG, color: "#fff" }}
+      animate={exiting ? { y: "-100%" } : { y: 0 }}
+      transition={{ duration: 0.9, ease: [0.83, 0, 0.17, 1] }}
+    >
+      {/* grid background */}
+      <div
+        className="absolute inset-0 opacity-20 pointer-events-none"
+        style={{
+          backgroundImage:
+            "linear-gradient(rgba(255,255,255,0.08) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.08) 1px, transparent 1px)",
+          backgroundSize: "60px 60px",
+          maskImage: "radial-gradient(ellipse at center, #000 30%, transparent 75%)",
+        }}
+      />
+      <div className="absolute top-10 left-10 text-xs uppercase tracking-[0.5em] opacity-60">
+        loading experience
+      </div>
+      <div className="absolute top-10 right-10 text-xs uppercase tracking-[0.5em]" style={{ color: ACCENT }}>
+        v.2026
+      </div>
+
+      {/* Big counter */}
+      <div className="relative z-10 flex items-end gap-2 leading-none">
+        <motion.span
+          className="font-bold tabular-nums"
+          style={{ fontSize: "clamp(6rem, 22vw, 18rem)", letterSpacing: "-0.05em" }}
+        >
+          {String(pct).padStart(3, "0")}
+        </motion.span>
+        <span className="text-2xl pb-6 opacity-50">%</span>
+      </div>
+
+      {/* Right side text reveal */}
+      <div className="relative z-10 text-right max-w-xs">
+        <div className="overflow-hidden">
+          <motion.p
+            className="text-sm opacity-70"
+            initial={{ y: "100%" }}
+            animate={{ y: 0 }}
+            transition={{ delay: 0.4, duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
+          >
+            an interactive portfolio
+          </motion.p>
+        </div>
+        <div className="overflow-hidden mt-1">
+          <motion.p
+            className="text-sm"
+            style={{ color: ACCENT }}
+            initial={{ y: "100%" }}
+            animate={{ y: 0 }}
+            transition={{ delay: 0.55, duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
+          >
+            by {profile.name}
+          </motion.p>
+        </div>
+      </div>
+
+      {/* progress line */}
+      <div className="absolute bottom-0 left-0 right-0 h-[2px]" style={{ background: "rgba(255,255,255,0.08)" }}>
+        <motion.div className="h-full" style={{ width: `${pct}%`, background: ACCENT }} />
+      </div>
+    </motion.div>
+  );
+}
+
+/* =========================================================================
+   STAGE 2 — Laptop Assembly cinematic
+   ========================================================================= */
 function LaptopAssembly({ onDone, onSkip }: { onDone: () => void; onSkip: () => void }) {
   const [stage, setStage] = useState(0);
 
@@ -43,7 +150,6 @@ function LaptopAssembly({ onDone, onSkip }: { onDone: () => void; onSkip: () => 
   const reassembled = stage >= 5;
   const opened = stage >= 6;
 
-  // helper: scatter positions if exploded but not reassembled
   const scatter = (dx: number, dy: number, rot: number) =>
     reassembled
       ? { x: 0, y: 0, rotate: 0 }
@@ -54,9 +160,11 @@ function LaptopAssembly({ onDone, onSkip }: { onDone: () => void; onSkip: () => 
       : { x: 0, y: 0, rotate: 0 };
 
   return (
-    <div
+    <motion.div
       className="fixed inset-0 z-50 flex items-center justify-center overflow-hidden"
       style={{ background: `radial-gradient(ellipse at center, #0e1830 0%, ${BG} 70%)` }}
+      exit={{ opacity: 0 }}
+      transition={{ duration: 0.5 }}
     >
       <button
         onClick={onSkip}
@@ -65,23 +173,17 @@ function LaptopAssembly({ onDone, onSkip }: { onDone: () => void; onSkip: () => 
         skip intro →
       </button>
 
-      {/* Floor shadow */}
       <motion.div
         className="absolute"
         style={{
-          bottom: "30%",
-          left: "50%",
-          translateX: "-50%",
-          width: 260,
-          height: 24,
-          borderRadius: "50%",
+          bottom: "30%", left: "50%", translateX: "-50%",
+          width: 260, height: 24, borderRadius: "50%",
           background: "radial-gradient(ellipse, rgba(0,0,0,0.6), transparent 70%)",
           filter: "blur(8px)",
         }}
         animate={{ scaleX: fallen ? 1 : 0.3, opacity: fallen ? 1 : 0.2 }}
       />
 
-      {/* Laptop assembly container */}
       <motion.div
         className="relative"
         style={{ width: 320, height: 220, perspective: 1200 }}
@@ -92,13 +194,10 @@ function LaptopAssembly({ onDone, onSkip }: { onDone: () => void; onSkip: () => 
             : { y: -700, rotate: -15, transition: { duration: 0.6, ease: "easeIn" } }
         }
       >
-        {/* Base / keyboard */}
         <motion.div
           className="absolute left-0 right-0 mx-auto"
           style={{
-            bottom: 0,
-            width: 320,
-            height: 22,
+            bottom: 0, width: 320, height: 22,
             background: "linear-gradient(180deg, #cbd5e1, #94a3b8)",
             borderRadius: "4px 4px 16px 16px",
             boxShadow: "0 14px 30px rgba(0,0,0,0.5), inset 0 1px 0 #fff",
@@ -106,23 +205,12 @@ function LaptopAssembly({ onDone, onSkip }: { onDone: () => void; onSkip: () => 
           animate={scatter(-30, 120, -8)}
           transition={{ duration: 0.55, type: "spring", damping: 14 }}
         />
-
-        {/* Keyboard surface */}
         <motion.div
           className="absolute left-1/2"
-          style={{
-            bottom: 22,
-            translateX: "-50%",
-            width: 300,
-            height: 8,
-            background: "#475569",
-            borderRadius: 2,
-          }}
+          style={{ bottom: 22, translateX: "-50%", width: 300, height: 8, background: "#475569", borderRadius: 2 }}
           animate={scatter(40, 90, 10)}
           transition={{ duration: 0.55, type: "spring", damping: 14 }}
         />
-
-        {/* Keys grid (one piece) */}
         <motion.div
           className="absolute left-1/2 grid grid-cols-12 gap-[2px]"
           style={{ bottom: 30, translateX: "-50%", width: 250 }}
@@ -133,35 +221,22 @@ function LaptopAssembly({ onDone, onSkip }: { onDone: () => void; onSkip: () => 
             <div key={i} style={{ height: 6, background: "#1e293b", borderRadius: 1 }} />
           ))}
         </motion.div>
-
-        {/* Trackpad */}
         <motion.div
           className="absolute left-1/2"
           style={{
-            bottom: 4,
-            translateX: "-50%",
-            width: 80,
-            height: 14,
-            background: "#64748b",
-            borderRadius: 3,
-            border: "1px solid #475569",
+            bottom: 4, translateX: "-50%", width: 80, height: 14,
+            background: "#64748b", borderRadius: 3, border: "1px solid #475569",
           }}
           animate={scatter(80, 140, 25)}
           transition={{ duration: 0.55, type: "spring", damping: 14 }}
         />
-
-        {/* Screen (lid) */}
         <motion.div
           className="absolute left-1/2"
           style={{
-            bottom: 32,
-            translateX: "-50%",
-            width: 300,
-            height: 180,
+            bottom: 32, translateX: "-50%", width: 300, height: 180,
             background: "linear-gradient(180deg, #cbd5e1, #94a3b8)",
             borderRadius: "10px 10px 4px 4px",
-            transformOrigin: "bottom center",
-            padding: 8,
+            transformOrigin: "bottom center", padding: 8,
             boxShadow: "0 0 0 1px #fff inset",
           }}
           animate={
@@ -190,7 +265,6 @@ function LaptopAssembly({ onDone, onSkip }: { onDone: () => void; onSkip: () => 
                     initial={{ y: 8, opacity: 0 }}
                     animate={{ y: 0, opacity: 1 }}
                     transition={{ delay: 0.25 }}
-                    style={{ fontFamily: "'Inter', system-ui, sans-serif" }}
                   >
                     {profile.shortName}.dev
                   </motion.div>
@@ -216,23 +290,16 @@ function LaptopAssembly({ onDone, onSkip }: { onDone: () => void; onSkip: () => 
           </div>
         </motion.div>
 
-        {/* Tiny chip parts that fly out */}
         {[
           { x: -160, y: -60, rot: 30, c: "#10b981" },
           { x: 170, y: -40, rot: -20, c: "#f59e0b" },
           { x: -90, y: 130, rot: 60, c: "#ef4444" },
-          { x: 130, y: 120, rot: -50, c: "#a78bfa" },
+          { x: 130, y: 120, rot: -50, c: ACCENT2 },
         ].map((p, i) => (
           <motion.div
             key={i}
             className="absolute left-1/2 top-1/2"
-            style={{
-              width: 14,
-              height: 10,
-              background: p.c,
-              borderRadius: 2,
-              boxShadow: `0 0 12px ${p.c}aa`,
-            }}
+            style={{ width: 14, height: 10, background: p.c, borderRadius: 2, boxShadow: `0 0 12px ${p.c}aa` }}
             initial={{ x: 0, y: 0, opacity: 0, scale: 0 }}
             animate={
               reassembled
@@ -248,10 +315,9 @@ function LaptopAssembly({ onDone, onSkip }: { onDone: () => void; onSkip: () => 
         ))}
       </motion.div>
 
-      {/* Hand — swoops in from right, grabs the laptop, swoops out */}
       <motion.div
         className="absolute"
-        style={{ fontSize: 140, right: "50%", top: "50%", transformOrigin: "center" }}
+        style={{ fontSize: 140, right: "50%", top: "50%" }}
         initial={{ x: 600, y: 0, rotate: -30, opacity: 0 }}
         animate={
           reassembled
@@ -264,7 +330,6 @@ function LaptopAssembly({ onDone, onSkip }: { onDone: () => void; onSkip: () => 
         🤚
       </motion.div>
 
-      {/* Impact flash */}
       <AnimatePresence>
         {stage === 1 && (
           <motion.div
@@ -277,48 +342,100 @@ function LaptopAssembly({ onDone, onSkip }: { onDone: () => void; onSkip: () => 
         )}
       </AnimatePresence>
 
-      {/* Caption */}
-      <motion.div
-        className="absolute bottom-12 left-0 right-0 text-center"
-        animate={{ opacity: stage < 6 ? 1 : 0 }}
-      >
+      <motion.div className="absolute bottom-12 left-0 right-0 text-center" animate={{ opacity: stage < 6 ? 1 : 0 }}>
         <p className="text-xs uppercase tracking-[0.5em] text-white/40">
           {["dropping in…", "impact", "fragments", "scattered", "incoming", "rebuilding", "online"][stage] ?? ""}
         </p>
       </motion.div>
-    </div>
+    </motion.div>
   );
 }
 
-/* ------------------------------ Pro Portfolio ----------------------------- */
+/* =========================================================================
+   REVEAL helpers — text mask reveal
+   ========================================================================= */
+function MaskReveal({ children, delay = 0, className = "" }: { children: React.ReactNode; delay?: number; className?: string }) {
+  return (
+    <span className={`inline-block overflow-hidden align-bottom ${className}`} style={{ lineHeight: 1.1 }}>
+      <motion.span
+        className="inline-block"
+        initial={{ y: "110%" }}
+        whileInView={{ y: 0 }}
+        viewport={{ once: true, margin: "-50px" }}
+        transition={{ delay, duration: 0.9, ease: [0.22, 1, 0.36, 1] }}
+      >
+        {children}
+      </motion.span>
+    </span>
+  );
+}
 
+/* =========================================================================
+   STAGE 3 — Pro Portfolio main
+   ========================================================================= */
 function ProPortfolio() {
-  const [introDone, setIntroDone] = useState(false);
+  const [phase, setPhase] = useState<"preload" | "laptop" | "site">("preload");
   const containerRef = useRef<HTMLDivElement>(null);
-  const { scrollYProgress } = useScroll({ target: containerRef });
-  const heroY = useTransform(scrollYProgress, [0, 0.2], [0, -80]);
-  const heroOpacity = useTransform(scrollYProgress, [0, 0.15], [1, 0.4]);
+  const { scrollYProgress } = useScroll();
+
+  // Smooth scroll progress for parallax
+  const smoothScroll = useSpring(scrollYProgress, { stiffness: 80, damping: 30, mass: 0.3 });
+
+  // Mouse parallax for hero name
+  const mx = useMotionValue(0);
+  const my = useMotionValue(0);
+  const smx = useSpring(mx, { stiffness: 60, damping: 18 });
+  const smy = useSpring(my, { stiffness: 60, damping: 18 });
+  useEffect(() => {
+    const onMove = (e: MouseEvent) => {
+      mx.set((e.clientX / window.innerWidth - 0.5) * 2);
+      my.set((e.clientY / window.innerHeight - 0.5) * 2);
+    };
+    window.addEventListener("mousemove", onMove);
+    return () => window.removeEventListener("mousemove", onMove);
+  }, [mx, my]);
+
+  const heroRotateY = useTransform(smx, [-1, 1], [-8, 8]);
+  const heroRotateX = useTransform(smy, [-1, 1], [5, -5]);
+  const blob1X = useTransform(smx, [-1, 1], [-60, 60]);
+  const blob1Y = useTransform(smy, [-1, 1], [-40, 40]);
+  const blob2X = useTransform(smx, [-1, 1], [40, -40]);
+
+  // Progress indicator
+  const progressBar = useTransform(smoothScroll, [0, 1], ["0%", "100%"]);
+  const [activeScene, setActiveScene] = useState(0);
+  useMotionValueEvent(smoothScroll, "change", (v) => {
+    const n = Math.min(4, Math.floor(v * 5));
+    setActiveScene(n);
+  });
+
+  // Horizontal scroll projects
+  const projRef = useRef<HTMLDivElement>(null);
+  const { scrollYProgress: projProgress } = useScroll({ target: projRef, offset: ["start start", "end end"] });
+  const horizontalX = useTransform(projProgress, [0, 1], ["0%", "-66%"]);
 
   const scrollToScene = (n: number) => {
-    const el = document.getElementById(`scene-${n}`);
-    el?.scrollIntoView({ behavior: "smooth" });
+    document.getElementById(`scene-${n}`)?.scrollIntoView({ behavior: "smooth" });
   };
 
   return (
     <div
       ref={containerRef}
       className="min-h-screen text-white"
-      style={{ background: BG, fontFamily: "'Inter', system-ui, sans-serif" }}
+      style={{ background: BG, fontFamily: "'Inter', system-ui, sans-serif", scrollBehavior: "smooth" }}
     >
       <AnimatePresence>
-        {!introDone && (
-          <LaptopAssembly onDone={() => setIntroDone(true)} onSkip={() => setIntroDone(true)} />
+        {phase === "preload" && <Preloader key="preload" onDone={() => setPhase("laptop")} />}
+        {phase === "laptop" && (
+          <LaptopAssembly key="laptop" onDone={() => setPhase("site")} onSkip={() => setPhase("site")} />
         )}
       </AnimatePresence>
 
       {/* Top bar */}
-      <div className="fixed top-0 left-0 right-0 z-40 flex items-center justify-between px-6 py-4 backdrop-blur"
-           style={{ background: "rgba(10,15,28,0.7)", borderBottom: "1px solid rgba(255,255,255,0.06)" }}>
+      <div
+        className="fixed top-0 left-0 right-0 z-40 flex items-center justify-between px-6 py-4 backdrop-blur"
+        style={{ background: "rgba(7,11,21,0.7)", borderBottom: "1px solid rgba(255,255,255,0.06)" }}
+      >
         <Link to="/" style={{ color: "rgba(255,255,255,0.7)", textDecoration: "none", fontSize: 13 }}>
           ← all portfolios
         </Link>
@@ -336,46 +453,75 @@ function ProPortfolio() {
         </a>
       </div>
 
-      {/* HERO scene 0 */}
-      <section id="scene-0" className="min-h-screen flex items-center justify-center px-6 relative overflow-hidden">
-        <div
-          className="absolute inset-0 opacity-50"
+      {/* Global scroll progress line */}
+      <motion.div
+        className="fixed top-[57px] left-0 right-0 h-[2px] z-40 origin-left"
+        style={{ background: ACCENT, scaleX: progressBar, transformOrigin: "left" }}
+      />
+
+      {/* HERO scene 0 — 3D parallax name */}
+      <section
+        id="scene-0"
+        className="min-h-screen flex items-center justify-center px-6 relative overflow-hidden"
+        style={{ perspective: 1200 }}
+      >
+        {/* parallax blobs */}
+        <motion.div
+          className="absolute pointer-events-none"
           style={{
-            background: `radial-gradient(circle at 30% 30%, ${ACCENT}33, transparent 50%), radial-gradient(circle at 70% 70%, #6366f133, transparent 50%)`,
+            top: "10%", left: "5%", width: 500, height: 500, borderRadius: "50%",
+            background: `radial-gradient(circle, ${ACCENT}44, transparent 65%)`,
+            filter: "blur(40px)", x: blob1X, y: blob1Y,
           }}
         />
-        <motion.div className="max-w-4xl text-center relative z-10" style={{ y: heroY, opacity: heroOpacity }}>
-          <motion.p
-            className="text-xs uppercase tracking-[0.6em] mb-6"
-            style={{ color: ACCENT }}
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: introDone ? 1 : 0, y: 0 }}
-            transition={{ delay: 0.3 }}
-          >
-            {profile.title}
-          </motion.p>
-          <motion.h1
-            className="text-5xl md:text-8xl font-bold mb-6 leading-tight"
-            style={{ letterSpacing: "-0.04em" }}
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: introDone ? 1 : 0, y: 0 }}
-            transition={{ delay: 0.5, type: "spring", damping: 18 }}
-          >
-            {profile.name}.
-          </motion.h1>
-          <motion.p
-            className="text-lg md:text-2xl mb-12 max-w-2xl mx-auto"
-            style={{ color: "rgba(255,255,255,0.65)" }}
-            initial={{ opacity: 0 }}
-            animate={{ opacity: introDone ? 1 : 0 }}
-            transition={{ delay: 0.8 }}
-          >
-            {profile.tagline}
-          </motion.p>
+        <motion.div
+          className="absolute pointer-events-none"
+          style={{
+            bottom: "10%", right: "5%", width: 460, height: 460, borderRadius: "50%",
+            background: `radial-gradient(circle, ${ACCENT2}44, transparent 65%)`,
+            filter: "blur(40px)", x: blob2X,
+          }}
+        />
+        {/* grid */}
+        <div
+          className="absolute inset-0 opacity-[0.07] pointer-events-none"
+          style={{
+            backgroundImage:
+              "linear-gradient(rgba(255,255,255,1) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,1) 1px, transparent 1px)",
+            backgroundSize: "80px 80px",
+            maskImage: "radial-gradient(ellipse at center, #000 30%, transparent 75%)",
+          }}
+        />
+
+        <motion.div
+          className="max-w-5xl text-center relative z-10"
+          style={{ rotateX: heroRotateX, rotateY: heroRotateY, transformStyle: "preserve-3d" }}
+        >
+          <p className="text-xs uppercase tracking-[0.6em] mb-6" style={{ color: ACCENT }}>
+            <MaskReveal delay={0.1}>{profile.title}</MaskReveal>
+          </p>
+          <h1 className="font-bold mb-6" style={{ fontSize: "clamp(3.5rem, 11vw, 10rem)", letterSpacing: "-0.05em", lineHeight: 0.95 }}>
+            <MaskReveal delay={0.2}>{profile.shortName}</MaskReveal>{" "}
+            <MaskReveal delay={0.35}>
+              <span
+                style={{
+                  backgroundImage: `linear-gradient(135deg, ${ACCENT}, ${ACCENT2})`,
+                  WebkitBackgroundClip: "text",
+                  backgroundClip: "text",
+                  color: "transparent",
+                }}
+              >
+                Arumugam.
+              </span>
+            </MaskReveal>
+          </h1>
+          <p className="text-lg md:text-2xl mb-12 max-w-2xl mx-auto" style={{ color: "rgba(255,255,255,0.65)" }}>
+            <MaskReveal delay={0.5}>{profile.tagline}</MaskReveal>
+          </p>
           <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: introDone ? 1 : 0 }}
-            transition={{ delay: 1 }}
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.9 }}
             className="flex flex-col items-center gap-4"
           >
             <button
@@ -390,10 +536,18 @@ function ProPortfolio() {
             </p>
           </motion.div>
         </motion.div>
+
+        {/* scroll indicator */}
+        <motion.div
+          className="absolute bottom-10 left-1/2 -translate-x-1/2 w-[1px] h-16"
+          style={{ background: "linear-gradient(180deg, transparent, rgba(255,255,255,0.4), transparent)" }}
+          animate={{ y: [0, 20, 0] }}
+          transition={{ duration: 2, repeat: Infinity }}
+        />
       </section>
 
-      {/* Scene 1 — About */}
-      <Scene id={1} kicker="01 · about" title="Who's behind the keys.">
+      {/* Scene 1 — About with parallax stats */}
+      <ParallaxScene id={1} kicker="01 · about" title="Who's behind the keys.">
         <p className="text-lg leading-relaxed mb-4" style={{ color: "rgba(255,255,255,0.8)" }}>
           I'm a B.Tech student studying AI &amp; Data Science at {profile.school}. I build web apps end-to-end, with a soft spot for clean UI and animation. I'm comfortable across the stack — React, Node, Python — and I learn whatever the project needs next.
         </p>
@@ -403,19 +557,27 @@ function ProPortfolio() {
             { k: "HSC", v: "91.5%" },
             { k: "Based in", v: profile.location.split(",")[0] },
             { k: "Available", v: "Internship" },
-          ].map((s) => (
-            <div key={s.k} className="border-l-2 pl-4" style={{ borderColor: ACCENT }}>
+          ].map((s, i) => (
+            <motion.div
+              key={s.k}
+              className="border-l-2 pl-4"
+              style={{ borderColor: ACCENT }}
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              transition={{ delay: i * 0.1 }}
+            >
               <div className="text-xs uppercase tracking-widest mb-1" style={{ color: "rgba(255,255,255,0.5)" }}>
                 {s.k}
               </div>
               <div className="text-xl font-semibold">{s.v}</div>
-            </div>
+            </motion.div>
           ))}
         </div>
-      </Scene>
+      </ParallaxScene>
 
       {/* Scene 2 — Skills */}
-      <Scene id={2} kicker="02 · craft" title="Tools I reach for.">
+      <ParallaxScene id={2} kicker="02 · craft" title="Tools I reach for.">
         <div className="grid md:grid-cols-2 gap-12">
           <div>
             <h3 className="text-sm uppercase tracking-widest mb-4" style={{ color: ACCENT }}>Technical</h3>
@@ -426,99 +588,136 @@ function ProPortfolio() {
             </div>
           </div>
           <div>
-            <h3 className="text-sm uppercase tracking-widest mb-4" style={{ color: ACCENT }}>Soft</h3>
+            <h3 className="text-sm uppercase tracking-widest mb-4" style={{ color: ACCENT2 }}>Soft</h3>
             <div className="space-y-3">
               {softSkills.map((s, i) => (
-                <Bar key={s.name} name={s.name} level={s.level} delay={i * 0.05} />
+                <Bar key={s.name} name={s.name} level={s.level} delay={i * 0.05} color={ACCENT2} />
               ))}
             </div>
           </div>
         </div>
-      </Scene>
+      </ParallaxScene>
 
-      {/* Scene 3 — Projects */}
-      <Scene id={3} kicker="03 · work" title="Selected projects.">
-        <div className="grid md:grid-cols-2 gap-6">
-          {projects.map((p, i) => (
-            <motion.div
-              key={p.id}
-              className="p-6 rounded-2xl border group hover:border-white/30 transition-colors"
-              style={{ background: "rgba(255,255,255,0.03)", borderColor: "rgba(255,255,255,0.08)" }}
-              initial={{ opacity: 0, y: 30 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, margin: "-80px" }}
-              transition={{ delay: i * 0.06 }}
-            >
-              <div className="flex items-start justify-between mb-3">
-                <h3 className="text-lg font-semibold">{p.title.split("—")[0].trim()}</h3>
+      {/* Scene 3 — Projects (horizontal pinned scroll) */}
+      <section id="scene-3" ref={projRef} style={{ height: `${projects.length * 70}vh`, position: "relative" }}>
+        <div className="sticky top-0 h-screen flex flex-col justify-center overflow-hidden">
+          <div className="px-6 mb-10 max-w-7xl mx-auto w-full">
+            <p className="text-xs uppercase tracking-[0.5em] mb-4" style={{ color: ACCENT }}>
+              <MaskReveal>03 · work</MaskReveal>
+            </p>
+            <h2 className="text-4xl md:text-6xl font-bold" style={{ letterSpacing: "-0.03em" }}>
+              <MaskReveal delay={0.1}>Selected projects.</MaskReveal>
+            </h2>
+            <p className="mt-3 text-sm" style={{ color: "rgba(255,255,255,0.45)" }}>
+              ↓ keep scrolling — projects slide across ↓
+            </p>
+          </div>
+          <motion.div
+            className="flex gap-6 pl-6 pr-[20vw]"
+            style={{ x: horizontalX, willChange: "transform" }}
+          >
+            {projects.map((p, i) => (
+              <motion.div
+                key={p.id}
+                className="flex-shrink-0 w-[80vw] md:w-[55vw] lg:w-[42vw] p-8 rounded-3xl border relative overflow-hidden"
+                style={{
+                  background: "rgba(255,255,255,0.03)",
+                  borderColor: "rgba(255,255,255,0.08)",
+                  minHeight: "55vh",
+                }}
+                whileHover={{ y: -8, borderColor: "rgba(255,255,255,0.25)" }}
+              >
+                <div className="text-xs uppercase tracking-[0.4em] mb-6" style={{ color: ACCENT }}>
+                  / {String(i + 1).padStart(2, "0")}
+                </div>
+                <div
+                  className="h-32 md:h-44 rounded-xl mb-6 flex items-center justify-center text-6xl"
+                  style={{
+                    background: `linear-gradient(135deg, ${["#1e3a5f", "#3b2a5f", "#1e5f4f", "#5f3a1e", "#5f1e3a", "#1e1e5f"][i % 6]}, ${BG})`,
+                    border: "1px solid rgba(255,255,255,0.06)",
+                  }}
+                >
+                  {["💻", "💼", "👗", "📊", "🎵", "🎙️"][i % 6]}
+                </div>
+                <h3 className="text-2xl md:text-3xl font-semibold mb-3" style={{ letterSpacing: "-0.02em" }}>
+                  {p.title.split("—")[0].trim()}
+                </h3>
+                <p className="text-sm mb-6" style={{ color: "rgba(255,255,255,0.65)" }}>
+                  {p.description}
+                </p>
+                <div className="flex flex-wrap gap-2 mb-6">
+                  {p.tech.map((t) => (
+                    <span
+                      key={t}
+                      className="text-[10px] uppercase tracking-widest px-2 py-1 rounded"
+                      style={{ background: "rgba(255,255,255,0.06)", color: "rgba(255,255,255,0.6)" }}
+                    >
+                      {t}
+                    </span>
+                  ))}
+                </div>
                 {p.liveUrl && (
                   <a
                     href={p.liveUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="text-xs px-2 py-1 rounded"
+                    className="inline-flex items-center gap-2 text-sm px-4 py-2 rounded-full"
                     style={{ background: ACCENT, color: BG, textDecoration: "none" }}
                   >
-                    live ↗
+                    View live ↗
                   </a>
                 )}
-              </div>
-              <p className="text-sm mb-4" style={{ color: "rgba(255,255,255,0.65)" }}>
-                {p.description}
-              </p>
-              <div className="flex flex-wrap gap-2">
-                {p.tech.map((t) => (
-                  <span
-                    key={t}
-                    className="text-[10px] uppercase tracking-widest px-2 py-1 rounded"
-                    style={{ background: "rgba(255,255,255,0.06)", color: "rgba(255,255,255,0.6)" }}
-                  >
-                    {t}
-                  </span>
-                ))}
-              </div>
-            </motion.div>
-          ))}
+              </motion.div>
+            ))}
+          </motion.div>
         </div>
-      </Scene>
+      </section>
 
       {/* Scene 4 — Contact */}
-      <Scene id={4} kicker="04 · contact" title="Let's build something.">
+      <ParallaxScene id={4} kicker="04 · contact" title="Let's build something.">
         <p className="text-lg mb-8" style={{ color: "rgba(255,255,255,0.7)" }}>
           Open to internships, freelance, and good ideas. The fastest way is email.
         </p>
         <div className="grid sm:grid-cols-2 gap-4">
-          {contactLinks.map((l) => (
-            <a
+          {contactLinks.map((l, i) => (
+            <motion.a
               key={l.label}
               href={l.href}
               target="_blank"
               rel="noopener noreferrer"
-              className="flex items-center justify-between p-5 rounded-xl border hover:border-white/30 group transition"
+              className="flex items-center justify-between p-5 rounded-xl border group transition"
               style={{ background: "rgba(255,255,255,0.03)", borderColor: "rgba(255,255,255,0.08)", textDecoration: "none" }}
+              whileHover={{ x: 6, borderColor: "rgba(255,255,255,0.3)" }}
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              transition={{ delay: i * 0.08 }}
             >
               <div>
                 <div className="text-xs uppercase tracking-widest mb-1" style={{ color: ACCENT }}>{l.label}</div>
                 <div className="text-base text-white">{l.value}</div>
               </div>
-              <span className="text-white/40 group-hover:text-white group-hover:translate-x-1 transition">→</span>
-            </a>
+              <span className="text-white/40 group-hover:text-white transition">→</span>
+            </motion.a>
           ))}
         </div>
-      </Scene>
+      </ParallaxScene>
 
-      <footer className="text-center py-12 text-xs" style={{ color: "rgba(255,255,255,0.4)" }}>
+      <footer className="text-center py-12 text-xs relative z-10" style={{ color: "rgba(255,255,255,0.4)" }}>
         © 2026 {profile.name} · designed and built with care.
       </footer>
 
-      {/* Scene dots — click to jump */}
+      {/* Scene dots */}
       <div className="fixed right-6 top-1/2 -translate-y-1/2 z-30 flex flex-col gap-3">
         {[0, 1, 2, 3, 4].map((n) => (
           <button
             key={n}
             onClick={() => scrollToScene(n)}
-            className="w-2.5 h-2.5 rounded-full transition hover:scale-150"
-            style={{ background: "rgba(255,255,255,0.3)" }}
+            className="w-2.5 h-2.5 rounded-full transition-all hover:scale-150"
+            style={{
+              background: activeScene === n ? ACCENT : "rgba(255,255,255,0.3)",
+              boxShadow: activeScene === n ? `0 0 12px ${ACCENT}` : "none",
+            }}
             aria-label={`Scene ${n}`}
           />
         ))}
@@ -527,43 +726,51 @@ function ProPortfolio() {
   );
 }
 
-function Scene({ id, kicker, title, children }: { id: number; kicker: string; title: string; children: React.ReactNode }) {
+/* =========================================================================
+   Scene wrapper with parallax title
+   ========================================================================= */
+function ParallaxScene({
+  id, kicker, title, children,
+}: { id: number; kicker: string; title: string; children: React.ReactNode }) {
+  const ref = useRef<HTMLElement>(null);
+  const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "end start"] });
+  const y = useTransform(scrollYProgress, [0, 1], [80, -80]);
+  const opacity = useTransform(scrollYProgress, [0, 0.3, 0.7, 1], [0.3, 1, 1, 0.3]);
+
   return (
-    <section id={`scene-${id}`} className="min-h-screen flex items-center px-6 py-24">
-      <div className="max-w-5xl mx-auto w-full">
-        <motion.p
-          className="text-xs uppercase tracking-[0.5em] mb-4"
-          style={{ color: ACCENT }}
-          initial={{ opacity: 0, x: -20 }}
-          whileInView={{ opacity: 1, x: 0 }}
-          viewport={{ once: true }}
-        >
-          {kicker}
-        </motion.p>
-        <motion.h2
-          className="text-4xl md:text-6xl font-bold mb-10"
-          style={{ letterSpacing: "-0.03em" }}
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ delay: 0.1 }}
-        >
-          {title}
-        </motion.h2>
+    <section
+      ref={ref}
+      id={`scene-${id}`}
+      className="min-h-screen flex items-center px-6 py-24 relative overflow-hidden"
+    >
+      <motion.div
+        className="absolute inset-0 pointer-events-none opacity-30"
+        style={{
+          backgroundImage: `radial-gradient(circle at ${id % 2 ? "20% 30%" : "80% 70%"}, ${id % 2 ? ACCENT : ACCENT2}22, transparent 50%)`,
+          y,
+        }}
+      />
+      <motion.div className="max-w-5xl mx-auto w-full relative z-10" style={{ opacity }}>
+        <p className="text-xs uppercase tracking-[0.5em] mb-4" style={{ color: ACCENT }}>
+          <MaskReveal>{kicker}</MaskReveal>
+        </p>
+        <h2 className="text-4xl md:text-6xl font-bold mb-10" style={{ letterSpacing: "-0.03em" }}>
+          <MaskReveal delay={0.1}>{title}</MaskReveal>
+        </h2>
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
-          transition={{ delay: 0.2 }}
+          transition={{ delay: 0.3 }}
         >
           {children}
         </motion.div>
-      </div>
+      </motion.div>
     </section>
   );
 }
 
-function Bar({ name, level, delay }: { name: string; level: number; delay: number }) {
+function Bar({ name, level, delay, color = ACCENT }: { name: string; level: number; delay: number; color?: string }) {
   return (
     <div>
       <div className="flex justify-between text-sm mb-1">
@@ -573,7 +780,7 @@ function Bar({ name, level, delay }: { name: string; level: number; delay: numbe
       <div className="h-1 rounded-full overflow-hidden" style={{ background: "rgba(255,255,255,0.08)" }}>
         <motion.div
           className="h-full rounded-full"
-          style={{ background: ACCENT }}
+          style={{ background: color }}
           initial={{ width: 0 }}
           whileInView={{ width: `${level}%` }}
           viewport={{ once: true }}
