@@ -248,6 +248,54 @@ function Corridor({
       className="relative flex h-screen items-center justify-center"
       style={{ perspective: "820px", perspectiveOrigin: "50% 48%" }}
     >
+      {/* static room shell — floor, walls, end-of-hall light (never walks away) */}
+      <div className="absolute inset-0" style={{ transformStyle: "preserve-3d" }}>
+        {/* floor */}
+        <div
+          className="absolute left-1/2 top-1/2 origin-top"
+          style={{
+            width: "300vw",
+            height: "600vh",
+            marginLeft: "-150vw",
+            transform: "rotateX(78deg) translateZ(-140px)",
+            background: paper,
+            backgroundImage:
+              "repeating-linear-gradient(90deg, rgba(31,31,31,0.45) 0 1.5px, transparent 1.5px 84px), repeating-linear-gradient(0deg, rgba(31,31,31,0.14) 0 1px, transparent 1px 150px)",
+          }}
+        />
+        {/* ceiling */}
+        <div
+          className="absolute bottom-1/2 left-1/2 origin-bottom"
+          style={{
+            width: "300vw",
+            height: "600vh",
+            marginLeft: "-150vw",
+            transform: "rotateX(-78deg) translateZ(-140px)",
+            background: paper,
+            backgroundImage: "repeating-linear-gradient(0deg, rgba(31,31,31,0.10) 0 1px, transparent 1px 180px)",
+          }}
+        />
+        <SideWall side="left" />
+        <SideWall side="right" />
+
+        {/* vanishing light at end of hall */}
+        <motion.div
+          className="absolute left-1/2 top-[40%]"
+          style={{
+            width: 150,
+            height: 110,
+            marginLeft: -75,
+            transform: "translateZ(-1200px)",
+            background: "#ffffff",
+            boxShadow: "0 0 120px 80px rgba(255,255,255,0.95)",
+            border: `2px solid ${ink}`,
+          }}
+          animate={{ opacity: [0.85, 1, 0.85] }}
+          transition={{ duration: 3, repeat: Infinity }}
+        />
+      </div>
+
+      {/* doors that come toward you as you walk */}
       <motion.div
         className="absolute inset-0"
         style={{ transformStyle: "preserve-3d" }}
@@ -255,54 +303,25 @@ function Corridor({
           rotateY: entering ? 0 : -mouse.x * 3,
           rotateX: entering ? 0 : mouse.y * 2,
           translateZ: entering ? 900 : walk,
-          scale: entering ? 1.5 : 1,
+          scale: entering ? 1.4 : 1,
           opacity: entering ? 0 : 1,
         }}
-        transition={{ type: entering ? "tween" : "spring", duration: entering ? 0.75 : undefined, damping: 22, stiffness: 90 }}
+        transition={{
+          type: entering ? "tween" : "spring",
+          duration: entering ? 0.75 : undefined,
+          damping: 24,
+          stiffness: 80,
+        }}
       >
-        {/* floor */}
-        <div
-          className="absolute left-1/2 top-1/2 origin-top"
-          style={{
-            width: "220vw",
-            height: "300vh",
-            marginLeft: "-110vw",
-            transform: "rotateX(78deg) translateZ(-120px)",
-            background: `${paper}`,
-            backgroundImage:
-              "repeating-linear-gradient(90deg, rgba(31,31,31,0.5) 0 1.5px, transparent 1.5px 90px), repeating-linear-gradient(0deg, rgba(31,31,31,0.16) 0 1px, transparent 1px 160px)",
-          }}
-        />
-        {/* left wall */}
-        <SideWall side="left" />
-        <SideWall side="right" />
-
-        {/* vanishing light at end of hall */}
-        <motion.div
-          className="absolute left-1/2 top-[42%]"
-          style={{
-            width: 180,
-            height: 130,
-            marginLeft: -90,
-            transform: "translateZ(-1500px)",
-            background: "#ffffff",
-            boxShadow: "0 0 120px 70px rgba(255,255,255,0.95)",
-            border: `2px solid ${ink}`,
-          }}
-          animate={{ opacity: [0.85, 1, 0.85] }}
-          transition={{ duration: 3, repeat: Infinity }}
-        />
-
-        {/* doors along corridor */}
         {doors.map((d, i) => (
-          <Door key={d.id} door={d} z={-950 - i * 420} onEnter={onEnter} />
+          <Door key={d.id} door={d} z={-1050 - i * 460} onEnter={onEnter} />
         ))}
       </motion.div>
 
       {/* headline overlay */}
       <motion.div
-        className="pointer-events-none relative z-20 text-center"
-        animate={{ opacity: depth > 0.06 ? 0 : 1, y: depth > 0.06 ? -30 : 0 }}
+        className="pointer-events-none relative z-20 -translate-y-24 text-center"
+        animate={{ opacity: depth > 0.05 ? 0 : 1, y: depth > 0.05 ? -40 : 0 }}
         transition={{ duration: 0.4 }}
       >
         <p className="text-xs tracking-[0.5em]" style={{ opacity: 0.6 }}>
@@ -316,11 +335,7 @@ function Corridor({
         <p className="mx-auto mt-4 max-w-sm text-sm" style={{ opacity: 0.7 }}>
           {profile.title} · {profile.location}. Four rooms, all drawn by hand. Scroll to walk in, click a door to enter.
         </p>
-        <motion.p
-          className="mt-8 text-2xl"
-          animate={{ y: [0, 8, 0] }}
-          transition={{ duration: 1.6, repeat: Infinity }}
-        >
+        <motion.p className="mt-6 text-2xl" animate={{ y: [0, 8, 0] }} transition={{ duration: 1.6, repeat: Infinity }}>
           ↓
         </motion.p>
       </motion.div>
