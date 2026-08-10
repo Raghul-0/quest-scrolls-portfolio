@@ -4,7 +4,7 @@ import tailwindcss from "@tailwindcss/vite";
 import tsconfigPaths from "vite-tsconfig-paths";
 import { tanstackStart } from "@tanstack/react-start/plugin/vite";
 
-export default defineConfig(({ mode }) => {
+export default defineConfig(({ mode, command }) => {
   const loadedEnv = loadEnv(mode, process.cwd(), "VITE_");
   const envDefine: Record<string, string> = {};
   for (const [key, value] of Object.entries(loadedEnv)) {
@@ -33,7 +33,7 @@ export default defineConfig(({ mode }) => {
       ],
     },
     ssr: {
-      noExternal: true,
+      noExternal: command === "build" ? true : undefined,
     },
     server: {
       host: "::",
