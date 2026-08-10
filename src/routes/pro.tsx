@@ -320,7 +320,7 @@ function Corridor({
 
       {/* headline overlay */}
       <motion.div
-        className="pointer-events-none relative z-20 -translate-y-24 text-center"
+        className="pointer-events-none relative z-20 -translate-y-36 text-center"
         animate={{ opacity: depth > 0.05 ? 0 : 1, y: depth > 0.05 ? -40 : 0 }}
         transition={{ duration: 0.4 }}
       >
