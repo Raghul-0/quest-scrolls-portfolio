@@ -78,9 +78,11 @@ const doors: { id: RoomId; label: string; sub: string; x: number; side: "left" |
 function SketchMuseum() {
   const [loading, setLoading] = useState(true);
   const [progress, setProgress] = useState(0);
+  const [stage, setStage] = useState<"outside" | "hall">("outside");
   const [room, setRoom] = useState<RoomId | null>(null);
   const [depth, setDepth] = useState(0); // corridor walk 0..1
   const [entering, setEntering] = useState<RoomId | null>(null);
+  const [walkingIn, setWalkingIn] = useState(false);
 
   useEffect(() => {
     let raf = 0;
@@ -97,7 +99,7 @@ function SketchMuseum() {
 
   // corridor walk via wheel / keys
   useEffect(() => {
-    if (loading || room) return;
+    if (loading || room || stage !== "hall") return;
     const onWheel = (e: WheelEvent) => {
       setDepth((d) => Math.max(0, Math.min(1, d + e.deltaY * 0.0011)));
     };
@@ -113,7 +115,7 @@ function SketchMuseum() {
       window.removeEventListener("wheel", onWheel);
       window.removeEventListener("keydown", onKey);
     };
-  }, [loading, room]);
+  }, [loading, room, stage]);
 
   const enter = (id: RoomId) => {
     setEntering(id);
@@ -123,15 +125,24 @@ function SketchMuseum() {
     }, 750);
   };
 
+  const goInside = () => {
+    setWalkingIn(true);
+    setTimeout(() => {
+      setStage("hall");
+      setWalkingIn(false);
+    }, 1100);
+  };
+
   return (
     <div
       className="relative min-h-screen overflow-hidden"
       style={{ background: paper, backgroundImage: paperTexture, color: ink, fontFamily: hand }}
     >
-      {/* grain + vignette */}
+      <SketchDefs />
+      {/* vignette */}
       <div
         className="pointer-events-none fixed inset-0 z-40"
-        style={{ background: "radial-gradient(ellipse at center, transparent 55%, rgba(31,31,31,0.16) 100%)" }}
+        style={{ background: "radial-gradient(ellipse at center, transparent 62%, rgba(31,31,31,0.12) 100%)" }}
       />
 
       <AnimatePresence>{loading && <Preloader progress={progress} />}</AnimatePresence>
@@ -145,32 +156,50 @@ function SketchMuseum() {
           className="fixed left-0 right-0 top-0 z-30 flex items-center justify-between px-5 py-4"
         >
           <Link to="/" style={{ color: ink, textDecoration: "none" }} className="text-sm">
-            <span style={{ borderBottom: `2px solid ${ink}` }}>← leave the museum</span>
+            <span style={{ borderBottom: `2px solid ${ink}` }}>← leave</span>
           </Link>
-          <p className="hidden text-xs tracking-[0.3em] sm:block" style={{ opacity: 0.6 }}>
-            {profile.name.toUpperCase()} · SKETCH MUSEUM
+          <p className="hidden text-xs tracking-[0.3em] sm:block" style={{ opacity: 0.5 }}>
+            {profile.name.toUpperCase()} · PORTFOLIO
           </p>
           {room ? (
             <button onClick={() => setRoom(null)} className="text-sm" style={{ borderBottom: `2px solid ${ink}` }}>
-              back to corridor
+              back to hall
+            </button>
+          ) : stage === "hall" ? (
+            <button
+              onClick={() => {
+                setStage("outside");
+                setDepth(0);
+              }}
+              className="text-sm"
+              style={{ borderBottom: `2px solid ${ink}` }}
+            >
+              step outside
             </button>
           ) : (
-            <span className="text-xs" style={{ opacity: 0.5 }}>
-              scroll to walk
+            <span className="text-xs" style={{ opacity: 0.45 }}>
+              click the door
             </span>
           )}
         </motion.div>
       )}
 
+      {/* outside the house */}
+      <AnimatePresence>
+        {!loading && stage === "outside" && !room && (
+          <Entrance key="entrance" walkingIn={walkingIn} onEnter={goInside} />
+        )}
+      </AnimatePresence>
+
       {/* corridor */}
       <AnimatePresence>
-        {!loading && !room && (
+        {!loading && stage === "hall" && !room && (
           <motion.div
             key="corridor"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
+            initial={{ opacity: 0, scale: 1.15 }}
+            animate={{ opacity: 1, scale: 1 }}
             exit={{ opacity: 0 }}
-            transition={{ duration: 0.5 }}
+            transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
           >
             <Corridor depth={depth} entering={entering} onEnter={enter} />
           </motion.div>
@@ -215,8 +244,181 @@ function Preloader({ progress }: { progress: number }) {
         {Math.round(progress)}%
       </p>
       <p className="mt-1 text-xs tracking-[0.4em]" style={{ opacity: 0.55 }}>
-        SKETCHING THE MUSEUM
+        SKETCHING THE HOUSE
       </p>
+    </motion.div>
+  );
+}
+
+/* ---------------- sketch filter ---------------- */
+
+function SketchDefs() {
+  return (
+    <svg width="0" height="0" className="absolute" aria-hidden>
+      <filter id="wobble">
+        <feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" result="n" seed="7" />
+        <feDisplacementMap in="SourceGraphic" in2="n" scale="2.4" xChannelSelector="R" yChannelSelector="G" />
+      </filter>
+    </svg>
+  );
+}
+
+/* ---------------- the exterior: brick facade + sticker door ---------------- */
+
+const doorStickers = ["HTML", "CSS", "JS", "TS", "REACT", "PY", "AI", "SQL"];
+
+function Entrance({ walkingIn, onEnter }: { walkingIn: boolean; onEnter: () => void }) {
+  return (
+    <motion.div
+      className="relative flex h-screen w-full items-end justify-center overflow-hidden"
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0 }}
+      transition={{ duration: 0.6 }}
+    >
+      <motion.div
+        className="relative h-full w-full"
+        animate={walkingIn ? { scale: 3.4, opacity: 0 } : { scale: 1, opacity: 1 }}
+        transition={{ duration: 1.1, ease: [0.65, 0, 0.35, 1] }}
+        style={{ transformOrigin: "50% 68%" }}
+      >
+        {/* brick wall */}
+        <div
+          className="absolute inset-x-0 bottom-[16%] top-0"
+          style={{
+            background: paper,
+            backgroundImage:
+              "repeating-linear-gradient(0deg, rgba(31,31,31,0.20) 0 1.4px, transparent 1.4px 40px), repeating-linear-gradient(90deg, rgba(31,31,31,0.14) 0 1.4px, transparent 1.4px 90px)",
+          }}
+        />
+        {/* ground + stone path */}
+        <div
+          className="absolute inset-x-0 bottom-0 h-[16%]"
+          style={{
+            background: paper,
+            backgroundImage:
+              "repeating-linear-gradient(72deg, rgba(31,31,31,0.16) 0 1.4px, transparent 1.4px 34px), repeating-linear-gradient(0deg, rgba(31,31,31,0.10) 0 1px, transparent 1px 26px)",
+            borderTop: `2px solid ${ink}`,
+          }}
+        />
+
+        {/* tree, left */}
+        <svg
+          className="absolute bottom-[16%] left-[3%] h-[74%] w-[34%]"
+          viewBox="0 0 300 500"
+          filter="url(#wobble)"
+          preserveAspectRatio="xMinYMax meet"
+        >
+          <path d="M150 500 L150 250" stroke={ink} strokeWidth="4" fill="none" />
+          <path
+            d="M150 300 C 110 268, 96 232, 70 210 M150 330 C 196 300, 214 264, 236 244 M150 268 C 132 236, 126 208, 132 178 M150 262 C 172 232, 182 208, 182 176"
+            stroke={ink}
+            strokeWidth="2.4"
+            fill="none"
+          />
+          <path
+            d="M150 190 C 70 190, 34 128, 74 88 C 66 42, 130 12, 168 40 C 224 18, 268 66, 244 110 C 274 152, 224 196, 150 190 Z"
+            fill="none"
+            stroke={ink}
+            strokeWidth="2.6"
+          />
+          <path
+            d="M96 110 q 22 -18 40 6 M170 76 q 26 -12 40 14 M120 152 q 30 -16 52 8"
+            stroke={ink}
+            strokeWidth="1.4"
+            fill="none"
+            opacity="0.4"
+          />
+        </svg>
+
+        {/* window, right */}
+        <svg
+          className="absolute bottom-[30%] right-[8%] h-[26%] w-[22%]"
+          viewBox="0 0 200 160"
+          filter="url(#wobble)"
+          preserveAspectRatio="xMaxYMax meet"
+        >
+          <rect x="8" y="8" width="184" height="144" fill={paper} stroke={ink} strokeWidth="3" />
+          <path d="M100 8 L100 152 M8 80 L192 80" stroke={ink} strokeWidth="2" />
+          <path d="M20 60 L60 20 M20 130 L80 66" stroke={ink} strokeWidth="1.2" opacity="0.35" />
+        </svg>
+
+        {/* hanging PORTFOLIO sign */}
+        <motion.div
+          className="absolute left-1/2 top-[13%] -translate-x-1/2"
+          animate={{ rotate: [-1.2, 1.2, -1.2] }}
+          transition={{ duration: 5, repeat: Infinity, ease: "easeInOut" }}
+          style={{ transformOrigin: "50% 0%" }}
+        >
+          <div className="mx-auto flex w-[210px] justify-between px-3">
+            <div className="h-6 w-px" style={{ background: ink }} />
+            <div className="h-6 w-px" style={{ background: ink }} />
+          </div>
+          <SketchFrame className="px-6 py-1.5">
+            <p className="text-center text-lg tracking-[0.35em]">PORTFOLIO</p>
+          </SketchFrame>
+        </motion.div>
+
+        {/* the door with stickers */}
+        <button
+          onClick={onEnter}
+          className="group absolute bottom-[16%] left-1/2 -translate-x-1/2"
+          style={{ cursor: "pointer" }}
+        >
+          <div
+            className="relative flex h-[46vh] max-h-[430px] w-[min(30vw,220px)] flex-col items-center gap-2 pt-6 transition-transform duration-300 group-hover:-translate-y-1"
+            style={{
+              background: paper,
+              border: `3px solid ${ink}`,
+              borderBottom: "none",
+              borderRadius: "10px 10px 0 0",
+              boxShadow: `5px 0 0 rgba(31,31,31,0.35)`,
+            }}
+          >
+            <div
+              className="pointer-events-none absolute inset-3 bottom-0"
+              style={{ border: `1.5px dashed rgba(31,31,31,0.35)`, borderBottom: "none", borderRadius: "6px 6px 0 0" }}
+            />
+            <div className="grid grid-cols-2 gap-2 px-5">
+              {doorStickers.map((s, i) => (
+                <motion.span
+                  key={s}
+                  className="flex h-9 items-center justify-center rounded-md text-[10px] tracking-[0.12em]"
+                  style={{ border: `2px solid ${ink}`, background: paper, transform: `rotate(${i % 2 ? 3 : -3}deg)` }}
+                  animate={{ y: [0, -2, 0] }}
+                  transition={{ duration: 3 + (i % 4), repeat: Infinity, delay: i * 0.2 }}
+                >
+                  {s}
+                </motion.span>
+              ))}
+            </div>
+            {/* knob */}
+            <span
+              className="absolute right-4 top-1/2 h-4 w-4 rounded-full"
+              style={{ border: `2.5px solid ${ink}`, background: paper }}
+            />
+            <span
+              className="absolute bottom-6 text-[11px] opacity-60 transition-opacity duration-300 group-hover:opacity-100"
+              style={{ borderBottom: `1.5px solid ${ink}` }}
+            >
+              come in →
+            </span>
+          </div>
+        </button>
+
+        {/* handwritten intro, kept far from the door */}
+        <div className="pointer-events-none absolute left-[5%] top-[6%] max-w-[220px]">
+          <p className="text-[10px] tracking-[0.4em]" style={{ opacity: 0.5 }}>
+            WELCOME
+          </p>
+          <h1 className="mt-1 text-4xl leading-[0.95]" style={{ fontFamily: script }}>
+            {profile.shortName}'s house
+          </h1>
+          <p className="mt-2 text-xs" style={{ opacity: 0.6 }}>
+            {profile.title}
+          </p>
+        </div>
+      </motion.div>
     </motion.div>
   );
 }
@@ -224,34 +426,11 @@ function Preloader({ progress }: { progress: number }) {
 /* ---------------- corridor (CSS 3D) ---------------- */
 
 const wallArt = [
-  { z: -300, side: "left" as const, w: 150, h: 110, label: "sketch #1" },
-  { z: -640, side: "right" as const, w: 190, h: 130, label: "study of light" },
-  { z: -900, side: "left" as const, w: 130, h: 170, label: "self portrait" },
-  { z: -1400, side: "right" as const, w: 160, h: 120, label: "wireframes" },
-  { z: -1750, side: "left" as const, w: 200, h: 140, label: "night notes" },
-  { z: -2100, side: "right" as const, w: 140, h: 180, label: "the plan" },
-  { z: -2500, side: "left" as const, w: 170, h: 120, label: "loose lines" },
+  { z: -520, side: "right" as const, w: 150, h: 120, label: "sketch #1" },
+  { z: -1150, side: "left" as const, w: 130, h: 160, label: "self portrait" },
+  { z: -1850, side: "right" as const, w: 160, h: 120, label: "night notes" },
+  { z: -2500, side: "left" as const, w: 150, h: 120, label: "loose lines" },
 ];
-
-const arches = [-200, -560, -920, -1280, -1640, -2000, -2360, -2720];
-const lamps = [-380, -740, -1100, -1460, -1820, -2180, -2540];
-const props3d = [
-  { z: -450, side: "right" as const, kind: "plant" as const },
-  { z: -1000, side: "left" as const, kind: "bench" as const },
-  { z: -1600, side: "right" as const, kind: "plant" as const },
-  { z: -2200, side: "left" as const, kind: "bench" as const },
-];
-
-function SketchDefs() {
-  return (
-    <svg width="0" height="0" className="absolute" aria-hidden>
-      <filter id="wobble">
-        <feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" result="n" seed="7" />
-        <feDisplacementMap in="SourceGraphic" in2="n" scale="3.2" xChannelSelector="R" yChannelSelector="G" />
-      </filter>
-    </svg>
-  );
-}
 
 function Corridor({
   depth,
@@ -271,28 +450,26 @@ function Corridor({
     return () => window.removeEventListener("mousemove", onMove);
   }, []);
 
-  const walk = depth * 2400;
+  const walk = depth * 2600;
 
   return (
     <div
       className="relative flex h-screen items-center justify-center"
-      style={{ perspective: "820px", perspectiveOrigin: "50% 48%" }}
+      style={{ perspective: "780px", perspectiveOrigin: "50% 46%" }}
     >
-      <SketchDefs />
-
-      {/* static room shell — floor, walls, end-of-hall light (never walks away) */}
+      {/* static shell — plank floor, blank walls, light at the end */}
       <div className="absolute inset-0" style={{ transformStyle: "preserve-3d" }}>
-        {/* floor */}
+        {/* wooden plank floor */}
         <div
           className="absolute left-1/2 top-1/2 origin-top"
           style={{
             width: "300vw",
             height: "600vh",
             marginLeft: "-150vw",
-            transform: "rotateX(78deg) translateZ(-140px)",
+            transform: "rotateX(79deg) translateZ(-150px)",
             background: paper,
             backgroundImage:
-              "repeating-linear-gradient(90deg, rgba(31,31,31,0.45) 0 1.5px, transparent 1.5px 84px), repeating-linear-gradient(0deg, rgba(31,31,31,0.14) 0 1px, transparent 1px 150px)",
+              "repeating-linear-gradient(90deg, rgba(31,31,31,0.42) 0 1.4px, transparent 1.4px 70px), repeating-linear-gradient(90deg, rgba(31,31,31,0.12) 0 1px, transparent 1px 18px)",
           }}
         />
         {/* ceiling */}
@@ -302,117 +479,63 @@ function Corridor({
             width: "300vw",
             height: "600vh",
             marginLeft: "-150vw",
-            transform: "rotateX(-78deg) translateZ(-140px)",
+            transform: "rotateX(-79deg) translateZ(-150px)",
             background: paper,
-            backgroundImage: "repeating-linear-gradient(0deg, rgba(31,31,31,0.10) 0 1px, transparent 1px 180px)",
           }}
         />
         <SideWall side="left" />
         <SideWall side="right" />
 
-        {/* vanishing light at end of hall */}
+        {/* glowing opening at the end of the hall */}
         <motion.div
-          className="absolute left-1/2 top-[40%]"
+          className="absolute left-1/2 top-[38%]"
           style={{
-            width: 150,
-            height: 110,
-            marginLeft: -75,
-            transform: "translateZ(-1200px)",
+            width: 170,
+            height: 130,
+            marginLeft: -85,
+            transform: "translateZ(-1300px)",
             background: "#ffffff",
-            boxShadow: "0 0 120px 80px rgba(255,255,255,0.95)",
-            border: `2px solid ${ink}`,
+            boxShadow: "0 0 150px 110px rgba(255,255,255,0.95)",
           }}
-          animate={{ opacity: [0.85, 1, 0.85] }}
-          transition={{ duration: 3, repeat: Infinity }}
+          animate={{ opacity: [0.88, 1, 0.88] }}
+          transition={{ duration: 3.4, repeat: Infinity }}
         />
       </div>
 
-      {/* everything that walks toward you: architecture, art, props, doors */}
+      {/* things that come toward you: art + doors */}
       <motion.div
         className="absolute inset-0"
         style={{ transformStyle: "preserve-3d" }}
         animate={{
-          rotateY: entering ? 0 : -mouse.x * 3,
-          rotateX: entering ? 0 : mouse.y * 2,
+          rotateY: entering ? 0 : -mouse.x * 2.4,
+          rotateX: entering ? 0 : mouse.y * 1.4,
           translateZ: entering ? 900 : walk,
-          translateX: entering ? 0 : -mouse.x * 18,
+          translateX: entering ? 0 : -mouse.x * 14,
           scale: entering ? 1.4 : 1,
           opacity: entering ? 0 : 1,
         }}
         transition={{
           type: entering ? "tween" : "spring",
           duration: entering ? 0.75 : undefined,
-          damping: 24,
-          stiffness: 80,
+          damping: 26,
+          stiffness: 70,
         }}
       >
-        {arches.map((z) => (
-          <Arch key={`a${z}`} z={z} />
-        ))}
-        {lamps.map((z, i) => (
-          <Lamp key={`l${z}`} z={z} delay={i * 0.35} />
-        ))}
         {wallArt.map((a, i) => (
           <WallArt key={`w${i}`} {...a} />
         ))}
-        {props3d.map((p, i) => (
-          <FloorProp key={`p${i}`} {...p} />
-        ))}
         {doors.map((d, i) => (
-          <Door key={d.id} door={d} z={-1050 - i * 460} onEnter={onEnter} />
+          <Door key={d.id} door={d} z={-900 - i * 620} onEnter={onEnter} />
         ))}
       </motion.div>
 
-      {/* floating doodles / dust */}
-      <div className="pointer-events-none absolute inset-0 z-10">
-        {Array.from({ length: 14 }).map((_, i) => (
-          <motion.span
-            key={i}
-            className="absolute text-xs"
-            style={{
-              left: `${(i * 37) % 96}%`,
-              top: `${(i * 53) % 90}%`,
-              opacity: 0.25,
-            }}
-            animate={{ y: [0, -26, 0], rotate: [0, 18, 0] }}
-            transition={{ duration: 6 + (i % 5), repeat: Infinity, delay: i * 0.4 }}
-          >
-            {["✦", "·", "✧", "◦"][i % 4]}
-          </motion.span>
-        ))}
-      </div>
-
-      {/* headline overlay */}
-      <motion.div
-        className="pointer-events-none relative z-20 -translate-y-36 text-center"
-        animate={{ opacity: depth > 0.05 ? 0 : 1, y: depth > 0.05 ? -40 : 0 }}
-        transition={{ duration: 0.4 }}
+      {/* one quiet hint */}
+      <motion.p
+        className="pointer-events-none absolute bottom-8 left-1/2 z-20 -translate-x-1/2 text-xs tracking-[0.35em]"
+        animate={{ opacity: depth > 0.04 ? 0 : 0.55 }}
       >
-        <p className="text-xs tracking-[0.5em]" style={{ opacity: 0.6 }}>
-          WELCOME TO
-        </p>
-        <h1 className="mt-2 text-5xl leading-[0.95] sm:text-7xl" style={{ fontFamily: script }}>
-          {profile.shortName}'s
-          <br />
-          Sketch Museum
-        </h1>
-        <p className="mx-auto mt-4 max-w-sm text-sm" style={{ opacity: 0.7 }}>
-          {profile.title} · {profile.location}. Four rooms, all drawn by hand. Scroll to walk in, click a door to enter.
-        </p>
-        <motion.p className="mt-6 text-2xl" animate={{ y: [0, 8, 0] }} transition={{ duration: 1.6, repeat: Infinity }}>
-          ↓
-        </motion.p>
-      </motion.div>
-
-      {/* depth meter */}
-      <div className="absolute bottom-6 left-1/2 z-20 -translate-x-1/2 text-center">
-        <div className="h-[3px] w-40" style={{ border: `1.5px solid ${ink}` }}>
-          <motion.div style={{ height: "100%", background: ink }} animate={{ width: `${depth * 100}%` }} />
-        </div>
-        <p className="mt-2 text-[10px] tracking-[0.3em]" style={{ opacity: 0.5 }}>
-          HALL DEPTH
-        </p>
-      </div>
+        SCROLL TO WALK
+      </motion.p>
     </div>
   );
 }
@@ -427,55 +550,12 @@ function SideWall({ side }: { side: "left" | "right" }) {
         height: "150vh",
         marginTop: "-75vh",
         transformOrigin: side === "left" ? "right center" : "left center",
-        transform: `rotateY(${side === "left" ? 90 : -90}deg) translateZ(${side === "left" ? -1 : -1}px)`,
+        transform: `rotateY(${side === "left" ? 90 : -90}deg) translateZ(-1px)`,
         background: paper,
-        backgroundImage:
-          "repeating-linear-gradient(0deg, rgba(31,31,31,0.10) 0 1px, transparent 1px 120px), repeating-linear-gradient(90deg, rgba(31,31,31,0.10) 0 1px, transparent 1px 120px)",
+        backgroundImage: "linear-gradient(to bottom, rgba(31,31,31,0.05), rgba(31,31,31,0.02))",
+        borderBottom: `2px solid rgba(31,31,31,0.35)`,
       } as React.CSSProperties}
     />
-  );
-}
-
-/* architectural rib arch spanning the hallway */
-function Arch({ z }: { z: number }) {
-  return (
-    <div
-      className="pointer-events-none absolute left-1/2 top-1/2"
-      style={{ transform: `translateZ(${z}px) translate(-50%, -50%)` }}
-    >
-      <svg width="1100" height="620" viewBox="0 0 1100 620" filter="url(#wobble)" style={{ overflow: "visible" }}>
-        <path
-          d="M60 600 L60 190 Q 550 40 1040 190 L1040 600"
-          fill="none"
-          stroke={ink}
-          strokeWidth="2.5"
-          strokeLinecap="round"
-          opacity="0.5"
-        />
-        <path d="M60 600 L1040 600" fill="none" stroke={ink} strokeWidth="1.6" opacity="0.28" />
-        <path d="M96 600 L96 210" fill="none" stroke={ink} strokeWidth="1.2" opacity="0.22" />
-        <path d="M1004 600 L1004 210" fill="none" stroke={ink} strokeWidth="1.2" opacity="0.22" />
-      </svg>
-    </div>
-  );
-}
-
-/* pendant lamp hanging from ceiling */
-function Lamp({ z, delay }: { z: number; delay: number }) {
-  return (
-    <motion.div
-      className="pointer-events-none absolute left-1/2 top-1/2"
-      style={{ transform: `translateZ(${z}px) translate(-50%, -270px)`, transformOrigin: "top center" }}
-      animate={{ rotate: [-1.6, 1.6, -1.6] }}
-      transition={{ duration: 5, repeat: Infinity, delay, ease: "easeInOut" }}
-    >
-      <svg width="120" height="200" viewBox="0 0 120 200" filter="url(#wobble)">
-        <path d="M60 0 L60 74" stroke={ink} strokeWidth="1.6" />
-        <path d="M24 122 L60 74 L96 122 Z" fill={paper} stroke={ink} strokeWidth="2.2" strokeLinejoin="round" />
-        <ellipse cx="60" cy="122" rx="36" ry="7" fill="#fff" stroke={ink} strokeWidth="1.6" />
-        <path d="M32 132 L18 176 M60 134 L60 182 M88 132 L102 176" stroke={ink} strokeWidth="1" opacity="0.3" />
-      </svg>
-    </motion.div>
   );
 }
 
@@ -497,8 +577,8 @@ function WallArt({
     <div
       className="pointer-events-none absolute left-1/2 top-1/2"
       style={{
-        transform: `translateZ(${z}px) translateX(${side === "left" ? -520 : 520}px) translateY(-150px) rotateY(${
-          side === "left" ? 62 : -62
+        transform: `translateZ(${z}px) translateX(${side === "left" ? -470 : 470}px) translateY(-130px) rotateY(${
+          side === "left" ? 74 : -74
         }deg)`,
       }}
     >
@@ -509,53 +589,24 @@ function WallArt({
           height: h,
           background: paper,
           border: `2.5px solid ${ink}`,
-          boxShadow: `4px 5px 0 rgba(31,31,31,0.55)`,
+          boxShadow: `4px 5px 0 rgba(31,31,31,0.4)`,
         }}
       >
-        <div className="absolute inset-2" style={{ border: `1px solid rgba(31,31,31,0.35)` }} />
+        <div className="absolute inset-2" style={{ border: `1px solid rgba(31,31,31,0.3)` }} />
         <svg viewBox="0 0 100 100" className="absolute inset-3 h-[calc(100%-24px)] w-[calc(100%-24px)]">
           <path
             d="M6 82 C 24 40, 38 70, 52 34 C 64 6, 80 60, 94 26"
             fill="none"
             stroke={ink}
             strokeWidth="2"
-            opacity="0.5"
+            opacity="0.45"
           />
-          <circle cx="72" cy="22" r="9" fill="none" stroke={ink} strokeWidth="1.6" opacity="0.4" />
+          <circle cx="72" cy="22" r="9" fill="none" stroke={ink} strokeWidth="1.6" opacity="0.35" />
         </svg>
-        <p className="absolute -bottom-6 left-0 text-[11px]" style={{ fontFamily: script, opacity: 0.55 }}>
+        <p className="absolute -bottom-6 left-0 text-[11px]" style={{ fontFamily: script, opacity: 0.5 }}>
           {label}
         </p>
       </div>
-    </div>
-  );
-}
-
-/* small sketched furniture along the hall */
-function FloorProp({ z, side, kind }: { z: number; side: "left" | "right"; kind: "plant" | "bench" }) {
-  return (
-    <div
-      className="pointer-events-none absolute left-1/2 top-1/2"
-      style={{ transform: `translateZ(${z}px) translateX(${side === "left" ? -330 : 330}px) translateY(120px)` }}
-    >
-      {kind === "plant" ? (
-        <svg width="120" height="180" viewBox="0 0 120 180" filter="url(#wobble)">
-          <path d="M40 176 L36 118 L84 118 L80 176 Z" fill={paper} stroke={ink} strokeWidth="2.2" />
-          <path
-            d="M60 118 C 60 80, 40 70, 30 44 M60 118 C 60 76, 84 66, 96 40 M60 118 C 58 88, 60 60, 62 30"
-            fill="none"
-            stroke={ink}
-            strokeWidth="2"
-          />
-          <path d="M30 44 q -12 -18 8 -22 q 16 6 -8 22 Z M96 40 q 14 -18 -6 -22 q -16 8 6 22 Z" fill={paper} stroke={ink} strokeWidth="1.8" />
-        </svg>
-      ) : (
-        <svg width="220" height="120" viewBox="0 0 220 120" filter="url(#wobble)">
-          <path d="M10 52 L210 52 L210 66 L10 66 Z" fill={paper} stroke={ink} strokeWidth="2.2" />
-          <path d="M28 66 L28 112 M192 66 L192 112" stroke={ink} strokeWidth="2.2" />
-          <path d="M10 78 L210 78" stroke={ink} strokeWidth="1" opacity="0.3" />
-        </svg>
-      )}
     </div>
   );
 }
@@ -573,47 +624,39 @@ function Door({
     <div
       className="absolute left-1/2 top-1/2"
       style={{
-        transform: `translateZ(${z}px) translateX(${door.side === "left" ? -430 : 430}px) translateY(-120px) rotateY(${
-          door.side === "left" ? 22 : -22
+        transform: `translateZ(${z}px) translateX(${door.side === "left" ? -400 : 400}px) translateY(-70px) rotateY(${
+          door.side === "left" ? 34 : -34
         }deg)`,
         transformStyle: "preserve-3d",
       }}
     >
       <button onClick={() => onEnter(door.id)} className="group block text-left" style={{ cursor: "pointer" }}>
-        <SketchFrame className="mb-3 px-4 py-1" rotate={door.side === "left" ? -1.5 : 1.5}>
+        <SketchFrame className="mb-6 px-4 py-1" rotate={door.side === "left" ? -2 : 2}>
           <p className="text-center text-sm tracking-[0.2em]">{door.label}</p>
         </SketchFrame>
         <div
-          className="relative flex h-[270px] w-[180px] flex-col items-center justify-center transition-transform duration-300 group-hover:scale-[1.04]"
+          className="relative flex h-[250px] w-[150px] flex-col items-center justify-end pb-8 transition-transform duration-300 group-hover:scale-[1.03]"
           style={{
             background: paper,
             border: `2.5px solid ${ink}`,
             borderRadius: "6px 6px 2px 2px",
-            boxShadow: `4px 5px 0 ${ink}`,
+            boxShadow: `3px 4px 0 rgba(31,31,31,0.45)`,
           }}
         >
-          <div className="absolute inset-3" style={{ border: `1px dashed rgba(31,31,31,0.4)` }} />
-          <span className="text-5xl" style={{ opacity: 0.75 }}>
-            {door.icon}
-          </span>
-          <p className="mt-3 text-xs tracking-[0.25em]" style={{ opacity: 0.6 }}>
-            {door.sub.toUpperCase()}
-          </p>
+          <div className="absolute inset-3" style={{ border: `1px dashed rgba(31,31,31,0.35)` }} />
           <span
-            className="absolute right-4 top-1/2 h-3 w-3 rounded-full"
+            className="absolute right-3 top-1/2 h-3 w-3 rounded-full"
             style={{ border: `2px solid ${ink}`, background: paper }}
           />
-          <span
-            className="absolute bottom-4 text-[11px] opacity-0 transition-opacity duration-300 group-hover:opacity-100"
-            style={{ borderBottom: `1.5px solid ${ink}` }}
-          >
-            push to open
-          </span>
+          <p className="text-[10px] tracking-[0.25em]" style={{ opacity: 0.55 }}>
+            {door.sub.toUpperCase()}
+          </p>
         </div>
       </button>
     </div>
   );
 }
+
 
 
 /* ---------------- room shell ---------------- */
