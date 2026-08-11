@@ -552,18 +552,17 @@ function Corridor({
 function SideWall({ side }: { side: "left" | "right" }) {
   return (
     <div
-      className="absolute top-1/2"
+      className="absolute left-1/2 top-1/2"
       style={{
-        [side]: "50%",
-        width: "300vh",
-        height: "150vh",
-        marginTop: "-75vh",
-        transformOrigin: side === "left" ? "right center" : "left center",
-        transform: `rotateY(${side === "left" ? 90 : -90}deg) translateZ(-1px)`,
+        width: HALL_LEN,
+        height: FLOOR_Y - WALL_TOP,
+        transformOrigin: "0% 0%",
+        transform: `translateX(${side === "left" ? -HW : HW}px) translateY(${WALL_TOP}px) rotateY(90deg)`,
         background: paper,
-        backgroundImage: "linear-gradient(to bottom, rgba(31,31,31,0.05), rgba(31,31,31,0.02))",
-        borderBottom: `2px solid rgba(31,31,31,0.35)`,
-      } as React.CSSProperties}
+        backgroundImage: "linear-gradient(to bottom, rgba(31,31,31,0.05), rgba(31,31,31,0.015))",
+        borderBottom: `2px solid rgba(31,31,31,0.4)`,
+        borderTop: `1px solid rgba(31,31,31,0.15)`,
+      }}
     />
   );
 }
@@ -586,8 +585,8 @@ function WallArt({
     <div
       className="pointer-events-none absolute left-1/2 top-1/2"
       style={{
-        transform: `translateZ(${z}px) translateX(${side === "left" ? -470 : 470}px) translateY(-130px) rotateY(${
-          side === "left" ? 74 : -74
+        transform: `translateX(${side === "left" ? -HW : HW}px) translateY(-170px) translateZ(${z}px) rotateY(${
+          side === "left" ? 90 : -90
         }deg)`,
       }}
     >
@@ -598,7 +597,7 @@ function WallArt({
           height: h,
           background: paper,
           border: `2.5px solid ${ink}`,
-          boxShadow: `4px 5px 0 rgba(31,31,31,0.4)`,
+          boxShadow: `4px 5px 0 rgba(31,31,31,0.35)`,
         }}
       >
         <div className="absolute inset-2" style={{ border: `1px solid rgba(31,31,31,0.3)` }} />
@@ -620,6 +619,8 @@ function WallArt({
   );
 }
 
+const DOOR_H = 260;
+
 function Door({
   door,
   z,
@@ -633,21 +634,26 @@ function Door({
     <div
       className="absolute left-1/2 top-1/2"
       style={{
-        transform: `translateZ(${z}px) translateX(${door.side === "left" ? -400 : 400}px) translateY(-70px) rotateY(${
-          door.side === "left" ? 34 : -34
-        }deg)`,
+        transform: `translateX(${door.side === "left" ? -HW : HW}px) translateY(${
+          FLOOR_Y - DOOR_H
+        }px) translateZ(${z}px) rotateY(${door.side === "left" ? 90 : -90}deg)`,
         transformStyle: "preserve-3d",
       }}
     >
       <button onClick={() => onEnter(door.id)} className="group block text-left" style={{ cursor: "pointer" }}>
-        <SketchFrame className="mb-6 px-4 py-1" rotate={door.side === "left" ? -2 : 2}>
-          <p className="text-center text-sm tracking-[0.2em]">{door.label}</p>
-        </SketchFrame>
+        <div className="absolute -top-16 left-1/2 -translate-x-1/2">
+          <SketchFrame className="whitespace-nowrap px-4 py-1" rotate={door.side === "left" ? -2 : 2}>
+            <p className="text-center text-sm tracking-[0.2em]">{door.label}</p>
+          </SketchFrame>
+        </div>
         <div
-          className="relative flex h-[250px] w-[150px] flex-col items-center justify-end pb-8 transition-transform duration-300 group-hover:scale-[1.03]"
+          className="relative flex flex-col items-center justify-end pb-8 transition-transform duration-300 group-hover:scale-[1.03]"
           style={{
+            height: DOOR_H,
+            width: 156,
             background: paper,
             border: `2.5px solid ${ink}`,
+
             borderRadius: "6px 6px 2px 2px",
             boxShadow: `3px 4px 0 rgba(31,31,31,0.45)`,
           }}
