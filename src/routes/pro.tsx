@@ -330,7 +330,7 @@ function Corridor({
       {/* everything that walks toward you: architecture, art, props, doors */}
       <motion.div
         className="absolute inset-0"
-        style={{ transformStyle: "preserve-3d", filter: "url(#wobble)" }}
+        style={{ transformStyle: "preserve-3d" }}
         animate={{
           rotateY: entering ? 0 : -mouse.x * 3,
           rotateX: entering ? 0 : mouse.y * 2,
@@ -443,7 +443,7 @@ function Arch({ z }: { z: number }) {
       className="pointer-events-none absolute left-1/2 top-1/2"
       style={{ transform: `translateZ(${z}px) translate(-50%, -50%)` }}
     >
-      <svg width="1100" height="620" viewBox="0 0 1100 620" style={{ overflow: "visible" }}>
+      <svg width="1100" height="620" viewBox="0 0 1100 620" filter="url(#wobble)" style={{ overflow: "visible" }}>
         <path
           d="M60 600 L60 190 Q 550 40 1040 190 L1040 600"
           fill="none"
@@ -469,7 +469,7 @@ function Lamp({ z, delay }: { z: number; delay: number }) {
       animate={{ rotate: [-1.6, 1.6, -1.6] }}
       transition={{ duration: 5, repeat: Infinity, delay, ease: "easeInOut" }}
     >
-      <svg width="120" height="200" viewBox="0 0 120 200">
+      <svg width="120" height="200" viewBox="0 0 120 200" filter="url(#wobble)">
         <path d="M60 0 L60 74" stroke={ink} strokeWidth="1.6" />
         <path d="M24 122 L60 74 L96 122 Z" fill={paper} stroke={ink} strokeWidth="2.2" strokeLinejoin="round" />
         <ellipse cx="60" cy="122" rx="36" ry="7" fill="#fff" stroke={ink} strokeWidth="1.6" />
@@ -539,7 +539,7 @@ function FloorProp({ z, side, kind }: { z: number; side: "left" | "right"; kind:
       style={{ transform: `translateZ(${z}px) translateX(${side === "left" ? -330 : 330}px) translateY(120px)` }}
     >
       {kind === "plant" ? (
-        <svg width="120" height="180" viewBox="0 0 120 180">
+        <svg width="120" height="180" viewBox="0 0 120 180" filter="url(#wobble)">
           <path d="M40 176 L36 118 L84 118 L80 176 Z" fill={paper} stroke={ink} strokeWidth="2.2" />
           <path
             d="M60 118 C 60 80, 40 70, 30 44 M60 118 C 60 76, 84 66, 96 40 M60 118 C 58 88, 60 60, 62 30"
@@ -550,7 +550,7 @@ function FloorProp({ z, side, kind }: { z: number; side: "left" | "right"; kind:
           <path d="M30 44 q -12 -18 8 -22 q 16 6 -8 22 Z M96 40 q 14 -18 -6 -22 q -16 8 6 22 Z" fill={paper} stroke={ink} strokeWidth="1.8" />
         </svg>
       ) : (
-        <svg width="220" height="120" viewBox="0 0 220 120">
+        <svg width="220" height="120" viewBox="0 0 220 120" filter="url(#wobble)">
           <path d="M10 52 L210 52 L210 66 L10 66 Z" fill={paper} stroke={ink} strokeWidth="2.2" />
           <path d="M28 66 L28 112 M192 66 L192 112" stroke={ink} strokeWidth="2.2" />
           <path d="M10 78 L210 78" stroke={ink} strokeWidth="1" opacity="0.3" />
