@@ -425,6 +425,12 @@ function Entrance({ walkingIn, onEnter }: { walkingIn: boolean; onEnter: () => v
 
 /* ---------------- corridor (CSS 3D) ---------------- */
 
+/* hall geometry, in px */
+const HW = 620; // half width — wall x position
+const FLOOR_Y = 250; // floor plane, below screen center
+const WALL_TOP = -330; // ceiling plane
+const HALL_LEN = 6000;
+
 const wallArt = [
   { z: -520, side: "right" as const, w: 150, h: 120, label: "sketch #1" },
   { z: -1150, side: "left" as const, w: 130, h: 160, label: "self portrait" },
@@ -455,31 +461,33 @@ function Corridor({
   return (
     <div
       className="relative flex h-screen items-center justify-center"
-      style={{ perspective: "780px", perspectiveOrigin: "50% 46%" }}
+      style={{ perspective: "760px", perspectiveOrigin: "50% 46%" }}
     >
       {/* static shell — plank floor, blank walls, light at the end */}
       <div className="absolute inset-0" style={{ transformStyle: "preserve-3d" }}>
         {/* wooden plank floor */}
         <div
-          className="absolute left-1/2 top-1/2 origin-top"
+          className="absolute left-1/2 top-1/2"
           style={{
-            width: "300vw",
-            height: "600vh",
-            marginLeft: "-150vw",
-            transform: "rotateX(79deg) translateZ(-150px)",
+            width: HW * 2,
+            height: HALL_LEN,
+            marginLeft: -HW,
+            transformOrigin: "50% 0%",
+            transform: `translateY(${FLOOR_Y}px) rotateX(90deg)`,
             background: paper,
             backgroundImage:
-              "repeating-linear-gradient(90deg, rgba(31,31,31,0.42) 0 1.4px, transparent 1.4px 70px), repeating-linear-gradient(90deg, rgba(31,31,31,0.12) 0 1px, transparent 1px 18px)",
+              "repeating-linear-gradient(90deg, rgba(31,31,31,0.40) 0 1.4px, transparent 1.4px 62px), repeating-linear-gradient(90deg, rgba(31,31,31,0.10) 0 1px, transparent 1px 16px), repeating-linear-gradient(0deg, rgba(31,31,31,0.07) 0 1px, transparent 1px 220px)",
           }}
         />
         {/* ceiling */}
         <div
-          className="absolute bottom-1/2 left-1/2 origin-bottom"
+          className="absolute left-1/2 top-1/2"
           style={{
-            width: "300vw",
-            height: "600vh",
-            marginLeft: "-150vw",
-            transform: "rotateX(-79deg) translateZ(-150px)",
+            width: HW * 2,
+            height: HALL_LEN,
+            marginLeft: -HW,
+            transformOrigin: "50% 0%",
+            transform: `translateY(${WALL_TOP}px) rotateX(90deg)`,
             background: paper,
           }}
         />
@@ -488,19 +496,20 @@ function Corridor({
 
         {/* glowing opening at the end of the hall */}
         <motion.div
-          className="absolute left-1/2 top-[38%]"
+          className="absolute left-1/2 top-1/2"
           style={{
-            width: 170,
-            height: 130,
-            marginLeft: -85,
-            transform: "translateZ(-1300px)",
+            width: 200,
+            height: 150,
+            marginLeft: -100,
+            transform: `translateY(-40px) translateZ(-1500px)`,
             background: "#ffffff",
-            boxShadow: "0 0 150px 110px rgba(255,255,255,0.95)",
+            boxShadow: "0 0 160px 120px rgba(255,255,255,0.95)",
           }}
           animate={{ opacity: [0.88, 1, 0.88] }}
           transition={{ duration: 3.4, repeat: Infinity }}
         />
       </div>
+
 
       {/* things that come toward you: art + doors */}
       <motion.div
