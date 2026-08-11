@@ -465,7 +465,7 @@ function Lamp({ z, delay }: { z: number; delay: number }) {
   return (
     <motion.div
       className="pointer-events-none absolute left-1/2 top-1/2"
-      style={{ transform: `translateZ(${z}px) translate(-50%, -320px)`, transformOrigin: "top center" }}
+      style={{ transform: `translateZ(${z}px) translate(-50%, -270px)`, transformOrigin: "top center" }}
       animate={{ rotate: [-1.6, 1.6, -1.6] }}
       transition={{ duration: 5, repeat: Infinity, delay, ease: "easeInOut" }}
     >
