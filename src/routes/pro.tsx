@@ -706,66 +706,228 @@ function RoomShell({
   );
 }
 
-/* ---------------- gallery ---------------- */
+/* ---------------- gallery: open-air terrace ---------------- */
+
+const kraft = "#e8dcc1";
+const kraftDark = "#cbb98f";
+
+const techTiles: Record<string, { label: string; bg: string; fg: string }> = {
+  HTML: { label: "5", bg: "#e44d26", fg: "#ffffff" },
+  "HTML / CSS": { label: "5", bg: "#e44d26", fg: "#ffffff" },
+  CSS: { label: "3", bg: "#2965f1", fg: "#ffffff" },
+  JS: { label: "JS", bg: "#f7df1e", fg: "#1f1f1f" },
+  JavaScript: { label: "JS", bg: "#f7df1e", fg: "#1f1f1f" },
+  "React.js": { label: "⚛", bg: "#61dafb", fg: "#0b2b33" },
+  "Node.js": { label: "N", bg: "#3c873a", fg: "#ffffff" },
+  PHP: { label: "php", bg: "#777bb3", fg: "#ffffff" },
+  Python: { label: "Py", bg: "#3776ab", fg: "#ffffff" },
+  "Machine Learning": { label: "ML", bg: "#f9a825", fg: "#1f1f1f" },
+  "Suno API": { label: "API", bg: "#2b2b2b", fg: "#ffffff" },
+};
+
+function TechTile({ tech }: { tech: string }) {
+  const t = techTiles[tech] ?? { label: tech.slice(0, 3), bg: "#ffffff", fg: ink };
+  return (
+    <div
+      title={tech}
+      className="flex h-10 w-10 items-center justify-center text-sm font-bold"
+      style={{
+        background: t.bg,
+        color: t.fg,
+        border: `2px solid ${ink}`,
+        borderRadius: 6,
+        boxShadow: `2px 2px 0 rgba(31,31,31,0.4)`,
+      }}
+    >
+      {t.label}
+    </div>
+  );
+}
+
+function Cloud({ x, y, s, o = 0.35 }: { x: string; y: string; s: number; o?: number }) {
+  return (
+    <svg
+      className="pointer-events-none absolute"
+      style={{ left: x, top: y, width: 150 * s, opacity: o }}
+      viewBox="0 0 150 60"
+      filter="url(#wobble)"
+      aria-hidden
+    >
+      <path
+        d="M14 50 C -4 50, 0 26, 20 28 C 24 8, 56 4, 66 22 C 80 8, 112 12, 114 30 C 138 26, 146 50, 126 50 Z"
+        fill="none"
+        stroke={ink}
+        strokeWidth="2"
+      />
+    </svg>
+  );
+}
+
+function Skyline() {
+  const rand = (i: number, a: number, b: number) => a + (((i * 9301 + 49297) % 233280) / 233280) * (b - a);
+  return (
+    <svg className="absolute inset-x-0 bottom-0 h-[190px] w-full" preserveAspectRatio="none" viewBox="0 0 1600 190" aria-hidden>
+      {Array.from({ length: 46 }).map((_, i) => {
+        const w = rand(i + 3, 18, 46);
+        const h = rand(i + 11, 34, 150);
+        const x = i * 35 + rand(i, -6, 6);
+        return (
+          <g key={i} opacity={0.28}>
+            <rect x={x} y={190 - h} width={w} height={h} fill="none" stroke={ink} strokeWidth="1.6" />
+            {Array.from({ length: Math.max(1, Math.floor(h / 26)) }).map((__, r) => (
+              <line
+                key={r}
+                x1={x + 3}
+                x2={x + w - 3}
+                y1={190 - h + 12 + r * 24}
+                y2={190 - h + 12 + r * 24}
+                stroke={ink}
+                strokeWidth="1"
+              />
+            ))}
+          </g>
+        );
+      })}
+    </svg>
+  );
+}
+
+function Balustrade() {
+  return (
+    <div className="pointer-events-none absolute inset-x-0 bottom-[110px] h-[130px]" aria-hidden>
+      <div className="absolute inset-x-0 top-0 h-[7px]" style={{ border: `2px solid ${ink}`, background: paper, opacity: 0.85 }} />
+      <div className="absolute inset-x-0 bottom-0 h-[7px]" style={{ border: `2px solid ${ink}`, background: paper, opacity: 0.85 }} />
+      <div className="absolute inset-x-0 top-[7px] bottom-[7px] flex justify-between px-1">
+        {Array.from({ length: 34 }).map((_, i) => (
+          <svg key={i} viewBox="0 0 24 100" className="h-full w-[26px]" style={{ opacity: 0.5 }}>
+            <path
+              d="M4 0 h16 M6 6 C 20 20, 2 30, 18 44 C 4 58, 20 70, 6 84 M4 96 h16"
+              fill="none"
+              stroke={ink}
+              strokeWidth="2"
+            />
+          </svg>
+        ))}
+      </div>
+    </div>
+  );
+}
 
 function GalleryRoom() {
   const [open, setOpen] = useState<string | null>(null);
-  const railRef = useRef<HTMLDivElement>(null);
   const active = projects.find((p) => p.id === open);
+  const wall = [...projects, ...projects.slice(0, 2)];
 
   return (
-    <RoomShell title="THE GALLERY" caption="Six things I built, framed on the wall.">
-      {/* skyline + wall */}
-      <div className="relative">
-        <div
-          className="pointer-events-none absolute inset-x-0 bottom-0 h-24"
-          style={{
-            backgroundImage: `repeating-linear-gradient(90deg, ${ink} 0 2px, transparent 2px 46px)`,
-            opacity: 0.25,
-          }}
-        />
-        <div
-          ref={railRef}
-          className="flex snap-x gap-8 overflow-x-auto pb-16 pt-4"
-          style={{ scrollbarWidth: "none" }}
-        >
-          {projects.map((p, i) => (
-            <motion.button
-              key={p.id}
-              onClick={() => setOpen(p.id)}
-              className="shrink-0 snap-center"
-              initial={{ opacity: 0, y: 30, rotate: i % 2 ? 2 : -2 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.1 + i * 0.08 }}
-              whileHover={{ y: -10, rotate: 0 }}
-            >
-              {/* hanging string */}
-              <div className="mx-auto h-8 w-px" style={{ background: ink, opacity: 0.5 }} />
-              <SketchFrame className="w-[240px] p-3" rotate={i % 2 ? 1.2 : -1.2}>
-                <div
-                  className="mb-3 flex h-[150px] items-center justify-center"
-                  style={{
-                    border: `1.5px solid ${ink}`,
-                    backgroundImage:
-                      "repeating-linear-gradient(45deg, rgba(31,31,31,0.10) 0 1px, transparent 1px 9px)",
-                  }}
-                >
-                  <span className="px-4 text-center text-lg leading-tight" style={{ fontFamily: script }}>
-                    {p.title.split("—")[0]}
-                  </span>
+    <motion.div
+      className="fixed inset-0 z-20 overflow-hidden"
+      style={{ background: paper, backgroundImage: paperTexture }}
+      initial={{ opacity: 0, scale: 1.12, filter: "blur(8px)" }}
+      animate={{ opacity: 1, scale: 1, filter: "blur(0px)" }}
+      exit={{ opacity: 0, scale: 0.97 }}
+      transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
+    >
+      {/* sky */}
+      <Cloud x="4%" y="16%" s={1.1} />
+      <Cloud x="26%" y="8%" s={0.8} o={0.25} />
+      <Cloud x="52%" y="18%" s={1.4} o={0.3} />
+      <Cloud x="76%" y="6%" s={1} o={0.22} />
+      <Cloud x="88%" y="22%" s={1.6} o={0.3} />
+
+      {/* city + terrace */}
+      <div className="absolute inset-x-0 bottom-[150px] h-[190px]">
+        <Skyline />
+      </div>
+      <Balustrade />
+      {/* herringbone floor */}
+      <div
+        className="absolute inset-x-0 bottom-0 h-[118px]"
+        style={{
+          borderTop: `2px solid ${ink}`,
+          backgroundImage:
+            "repeating-linear-gradient(45deg, rgba(31,31,31,0.22) 0 1.4px, transparent 1.4px 26px), repeating-linear-gradient(-45deg, rgba(31,31,31,0.22) 0 1.4px, transparent 1.4px 26px)",
+        }}
+      />
+
+      {/* horizontally scrollable wall of framed drawings hung on a wire */}
+      <div
+        className="absolute inset-x-0 top-[16%] overflow-x-auto overflow-y-hidden pb-6"
+        style={{ scrollbarWidth: "none" }}
+      >
+        <div className="relative h-[340px]" style={{ width: wall.length * 260 + 160 }}>
+          {/* sagging wire */}
+          <svg className="absolute left-0 top-[26px] h-[70px]" style={{ width: wall.length * 260 + 160 }} preserveAspectRatio="none" viewBox={`0 0 ${wall.length * 260 + 160} 70`}>
+            <path
+              d={`M0 8 Q ${(wall.length * 260 + 160) / 2} 62, ${wall.length * 260 + 160} 8`}
+              fill="none"
+              stroke={ink}
+              strokeWidth="2"
+              opacity="0.7"
+            />
+          </svg>
+          {wall.map((p, i) => {
+            const t = wall.length > 1 ? i / (wall.length - 1) : 0.5;
+            const sag = Math.sin(Math.PI * t) * 46;
+            return (
+              <motion.button
+                key={`${p.id}-${i}`}
+                onClick={() => setOpen(p.id)}
+                className="absolute top-0 text-left"
+                style={{ left: 80 + i * 260 }}
+                initial={{ opacity: 0, y: -14 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 0.1 + i * 0.06 }}
+                whileHover={{ y: -8 }}
+              >
+                <div className="relative" style={{ marginTop: 8 + sag }}>
+                  <div className="mx-auto h-6 w-px" style={{ background: ink, opacity: 0.6 }} />
+                  <div
+                    className="w-[210px] p-3"
+                    style={{
+                      background: paper,
+                      border: `2.5px solid ${ink}`,
+                      boxShadow: `4px 5px 0 rgba(31,31,31,0.28)`,
+                      transform: `rotate(${i % 2 ? 0.8 : -0.8}deg)`,
+                    }}
+                  >
+                    <p className="mb-2 text-center text-[11px] tracking-[0.22em]" style={{ opacity: 0.7 }}>
+                      {p.title.split("—")[0].trim().toUpperCase()}
+                    </p>
+                    <div
+                      className="flex h-[150px] items-center justify-center p-2"
+                      style={{
+                        border: `1.5px solid rgba(31,31,31,0.6)`,
+                        backgroundImage: "repeating-linear-gradient(45deg, rgba(31,31,31,0.07) 0 1px, transparent 1px 9px)",
+                      }}
+                    >
+                      <span className="text-center text-sm leading-snug" style={{ opacity: 0.65 }}>
+                        {p.description.slice(0, 62)}…
+                      </span>
+                    </div>
+                  </div>
                 </div>
-                <p className="text-[11px] tracking-[0.2em]" style={{ opacity: 0.6 }}>
-                  {p.tech.slice(0, 3).join(" · ").toUpperCase()}
-                </p>
-              </SketchFrame>
-            </motion.button>
-          ))}
+              </motion.button>
+            );
+          })}
         </div>
-        <p className="text-center text-xs" style={{ opacity: 0.5 }}>
-          drag / scroll sideways · click a frame for details
-        </p>
       </div>
 
+      {/* art critic plaque */}
+      <div className="absolute bottom-[18px] left-1/2 -translate-x-1/2">
+        <div
+          className="flex items-center gap-2 px-3 py-1"
+          style={{ background: paper, border: `1.5px solid ${ink}` }}
+        >
+          <span className="h-3 w-3" style={{ border: `1.5px solid ${ink}` }} />
+          <span className="text-[11px] leading-tight">
+            <span style={{ fontFamily: script }}>ART CRITIC</span>
+            <br />
+            <span style={{ opacity: 0.6 }}>Click project to inspect</span>
+          </span>
+        </div>
+      </div>
+
+      {/* project details — kraft panel like the reference */}
       <AnimatePresence>
         {active && (
           <motion.div
@@ -773,69 +935,60 @@ function GalleryRoom() {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            style={{ background: "rgba(31,31,31,0.35)", backdropFilter: "blur(3px)" }}
             onClick={() => setOpen(null)}
           >
             <motion.div
-              initial={{ scale: 0.85, y: 30 }}
-              animate={{ scale: 1, y: 0 }}
-              exit={{ scale: 0.9, opacity: 0 }}
-              transition={{ type: "spring", damping: 18 }}
+              initial={{ scale: 0.7, y: 40, opacity: 0 }}
+              animate={{ scale: 1, y: 0, opacity: 1 }}
+              exit={{ scale: 0.8, opacity: 0 }}
+              transition={{ type: "spring", damping: 20, stiffness: 220 }}
               onClick={(e) => e.stopPropagation()}
-              className="w-full max-w-lg"
+              className="w-full max-w-[420px] p-3"
+              style={{
+                background: kraft,
+                border: `3px solid ${kraftDark}`,
+                boxShadow: `6px 8px 0 rgba(31,31,31,0.3)`,
+              }}
             >
-              <SketchFrame className="p-6" rotate={-0.6}>
-                <p className="text-xs tracking-[0.3em]" style={{ opacity: 0.55 }}>
-                  PROJECT DETAILS
-                </p>
-                <h3 className="mt-2 text-3xl leading-tight" style={{ fontFamily: script }}>
-                  {active.title}
-                </h3>
-                <p className="mt-3 text-sm leading-relaxed" style={{ opacity: 0.8 }}>
-                  {active.description}
-                </p>
-                <p className="mt-5 text-xs tracking-[0.3em]" style={{ opacity: 0.55 }}>
-                  TECH STACK
-                </p>
-                <div className="mt-2 flex flex-wrap gap-2">
+              <div className="p-4" style={{ border: `2px solid ${kraftDark}`, background: "rgba(255,255,255,0.35)" }}>
+                <p className="text-center text-lg font-bold tracking-wide">PROJECT DETAILS:</p>
+                <p className="mt-3 text-center text-[13px] leading-relaxed">{active.description}</p>
+              </div>
+
+              <div className="mt-3 p-3" style={{ border: `2px solid ${kraftDark}`, background: "rgba(255,255,255,0.35)" }}>
+                <p className="text-center text-sm font-bold tracking-[0.18em]">TECH STACK</p>
+                <div className="mt-3 flex flex-wrap justify-center gap-3">
                   {active.tech.map((t) => (
-                    <span
-                      key={t}
-                      className="px-3 py-1 text-xs"
-                      style={{ border: `1.5px solid ${ink}`, borderRadius: "10px 6px 12px 5px" }}
-                    >
-                      {t}
-                    </span>
+                    <TechTile key={t} tech={t} />
                   ))}
                 </div>
-                <div className="mt-6 flex gap-3">
-                  {active.liveUrl && (
-                    <a
-                      href={active.liveUrl}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="flex-1 py-2 text-center text-sm"
-                      style={{ border: `2px solid ${ink}`, boxShadow: `3px 3px 0 ${ink}`, color: ink, textDecoration: "none" }}
-                    >
-                      OPEN PROJECT ↗
-                    </a>
-                  )}
-                  <button
-                    onClick={() => setOpen(null)}
-                    className="px-4 py-2 text-sm"
-                    style={{ border: `2px dashed ${ink}` }}
-                  >
-                    close
-                  </button>
-                </div>
-              </SketchFrame>
+              </div>
+
+              <a
+                href={active.liveUrl ?? active.githubUrl ?? profile.github}
+                target="_blank"
+                rel="noreferrer"
+                className="mt-3 block py-3 text-center text-base font-bold tracking-[0.12em]"
+                style={{
+                  border: `2px solid ${kraftDark}`,
+                  background: "rgba(255,255,255,0.35)",
+                  color: ink,
+                  textDecoration: "none",
+                }}
+              >
+                OPEN PROJECT
+              </a>
+              <button onClick={() => setOpen(null)} className="mt-2 w-full text-center text-[11px]" style={{ opacity: 0.6 }}>
+                click anywhere to close
+              </button>
             </motion.div>
           </motion.div>
         )}
       </AnimatePresence>
-    </RoomShell>
+    </motion.div>
   );
 }
+
 
 /* ---------------- studio ---------------- */
 
