@@ -426,17 +426,45 @@ function Entrance({ walkingIn, onEnter }: { walkingIn: boolean; onEnter: () => v
 /* ---------------- corridor (CSS 3D) ---------------- */
 
 /* hall geometry, in px */
-const HW = 620; // half width — wall x position
-const FLOOR_Y = 250; // floor plane, below screen center
-const WALL_TOP = -330; // ceiling plane
+const HW = 560; // half width — wall x position
+const FLOOR_Y = 190; // floor plane, below screen center
+const WALL_TOP = -380; // ceiling plane
 const HALL_LEN = 6000;
 
 const wallArt = [
-  { z: -520, side: "right" as const, w: 150, h: 120, label: "sketch #1" },
-  { z: -1150, side: "left" as const, w: 130, h: 160, label: "self portrait" },
-  { z: -1850, side: "right" as const, w: 160, h: 120, label: "night notes" },
-  { z: -2500, side: "left" as const, w: 150, h: 120, label: "loose lines" },
+  { z: -700, side: "right" as const, w: 140, h: 110, label: "sketch #1" },
+  { z: -1500, side: "left" as const, w: 120, h: 150, label: "self portrait" },
+  { z: -2400, side: "right" as const, w: 150, h: 110, label: "night notes" },
 ];
+
+/* the big hand-drawn name that greets you inside the hall */
+function HallTitle() {
+  return (
+    <div
+      className="pointer-events-none absolute left-1/2 top-1/2"
+      style={{ transform: "translate(-50%, -50%) translateY(-90px) translateZ(-420px)" }}
+    >
+      <div className="relative flex flex-col items-center">
+        <svg width="26" height="26" viewBox="0 0 26 26" className="mb-1" aria-hidden>
+          <circle cx="13" cy="13" r="6" fill="none" stroke={ink} strokeWidth="1.6" />
+          <path d="M13 0 v5 M13 21 v5 M0 13 h5 M21 13 h5" stroke={ink} strokeWidth="1.4" />
+        </svg>
+        <h1
+          className="text-[68px] leading-none tracking-[0.06em]"
+          style={{ fontFamily: hand, WebkitTextStroke: `1px ${ink}`, color: "transparent" }}
+        >
+          {profile.shortName.toUpperCase()}
+        </h1>
+        <p className="mt-1 text-lg tracking-[0.35em]" style={{ fontFamily: script, opacity: 0.6 }}>
+          creative developer
+        </p>
+        <svg width="240" height="30" viewBox="0 0 240 30" className="mt-1" aria-hidden>
+          <path d="M6 18 q 60 -14 114 0 q 54 14 114 -4" fill="none" stroke={ink} strokeWidth="1.6" opacity="0.45" />
+        </svg>
+      </div>
+    </div>
+  );
+}
 
 function Corridor({
   depth,
@@ -461,7 +489,7 @@ function Corridor({
   return (
     <div
       className="relative flex h-screen items-center justify-center"
-      style={{ perspective: "760px", perspectiveOrigin: "50% 46%" }}
+      style={{ perspective: "700px", perspectiveOrigin: "50% 38%" }}
     >
       {/* static shell — plank floor, blank walls, light at the end */}
       <div className="absolute inset-0" style={{ transformStyle: "preserve-3d" }}>
@@ -476,7 +504,7 @@ function Corridor({
             transform: `translateY(${FLOOR_Y}px) rotateX(90deg)`,
             background: paper,
             backgroundImage:
-              "repeating-linear-gradient(90deg, rgba(31,31,31,0.40) 0 1.4px, transparent 1.4px 62px), repeating-linear-gradient(90deg, rgba(31,31,31,0.10) 0 1px, transparent 1px 16px), repeating-linear-gradient(0deg, rgba(31,31,31,0.07) 0 1px, transparent 1px 220px)",
+              "repeating-linear-gradient(90deg, rgba(31,31,31,0.42) 0 1.6px, transparent 1.6px 56px), repeating-linear-gradient(90deg, rgba(31,31,31,0.12) 0 1px, transparent 1px 14px), repeating-linear-gradient(0deg, rgba(31,31,31,0.08) 0 1.2px, transparent 1.2px 260px)",
           }}
         />
         {/* ceiling */}
@@ -498,12 +526,12 @@ function Corridor({
         <motion.div
           className="absolute left-1/2 top-1/2"
           style={{
-            width: 200,
-            height: 150,
-            marginLeft: -100,
-            transform: `translateY(-40px) translateZ(-1500px)`,
+            width: 180,
+            height: 140,
+            marginLeft: -90,
+            transform: `translateY(-30px) translateZ(-1500px)`,
             background: "#ffffff",
-            boxShadow: "0 0 160px 120px rgba(255,255,255,0.95)",
+            boxShadow: "0 0 170px 130px rgba(255,255,255,0.95)",
           }}
           animate={{ opacity: [0.88, 1, 0.88] }}
           transition={{ duration: 3.4, repeat: Infinity }}
@@ -511,7 +539,7 @@ function Corridor({
       </div>
 
 
-      {/* things that come toward you: art + doors */}
+      {/* things that come toward you: title, art + doors */}
       <motion.div
         className="absolute inset-0"
         style={{ transformStyle: "preserve-3d" }}
@@ -530,11 +558,12 @@ function Corridor({
           stiffness: 70,
         }}
       >
+        <HallTitle />
         {wallArt.map((a, i) => (
           <WallArt key={`w${i}`} {...a} />
         ))}
         {doors.map((d, i) => (
-          <Door key={d.id} door={d} z={-900 - i * 620} onEnter={onEnter} />
+          <Door key={d.id} door={d} z={-1000 - i * 640} onEnter={onEnter} />
         ))}
       </motion.div>
 
@@ -548,6 +577,7 @@ function Corridor({
     </div>
   );
 }
+
 
 function SideWall({ side }: { side: "left" | "right" }) {
   return (
@@ -619,7 +649,9 @@ function WallArt({
   );
 }
 
-const DOOR_H = 260;
+const DOOR_H = 330;
+
+const doorStickerColors = ["#e44d26", "#2965f1", "#f7df1e", "#61dafb", "#3c873a", "#777bb3"];
 
 function Door({
   door,
@@ -641,29 +673,67 @@ function Door({
       }}
     >
       <button onClick={() => onEnter(door.id)} className="group block text-left" style={{ cursor: "pointer" }}>
-        <div className="absolute -top-16 left-1/2 -translate-x-1/2">
-          <SketchFrame className="whitespace-nowrap px-4 py-1" rotate={door.side === "left" ? -2 : 2}>
-            <p className="text-center text-sm tracking-[0.2em]">{door.label}</p>
-          </SketchFrame>
+        {/* hanging signboard */}
+        <div className="absolute -top-[74px] left-1/2 -translate-x-1/2">
+          <div className="relative flex justify-center">
+            <span className="absolute -top-4 left-3 h-4 w-px" style={{ background: ink, opacity: 0.6 }} />
+            <span className="absolute -top-4 right-3 h-4 w-px" style={{ background: ink, opacity: 0.6 }} />
+            <div
+              className="whitespace-nowrap px-4 py-1 text-center"
+              style={{ background: paper, border: `2px solid ${ink}`, boxShadow: `2px 3px 0 rgba(31,31,31,0.35)` }}
+            >
+              <p className="text-[13px] leading-tight tracking-[0.14em]">{door.label}</p>
+            </div>
+          </div>
         </div>
+
+        {/* the door itself */}
         <div
-          className="relative flex flex-col items-center justify-end pb-8 transition-transform duration-300 group-hover:scale-[1.03]"
+          className="relative transition-transform duration-300 group-hover:scale-[1.02]"
           style={{
             height: DOOR_H,
-            width: 156,
+            width: 150,
             background: paper,
             border: `2.5px solid ${ink}`,
-
-            borderRadius: "6px 6px 2px 2px",
-            boxShadow: `3px 4px 0 rgba(31,31,31,0.45)`,
+            borderRadius: "4px 4px 0 0",
+            boxShadow: `3px 4px 0 rgba(31,31,31,0.35)`,
           }}
         >
-          <div className="absolute inset-3" style={{ border: `1px dashed rgba(31,31,31,0.35)` }} />
+          {/* carved panel ornament */}
+          <svg viewBox="0 0 150 330" className="absolute inset-0 h-full w-full" preserveAspectRatio="none">
+            <rect x="14" y="16" width="122" height="150" fill="none" stroke={ink} strokeWidth="1.6" opacity="0.7" />
+            <rect x="24" y="26" width="102" height="130" fill="none" stroke={ink} strokeWidth="1" opacity="0.45" />
+            <path
+              d="M75 40 C 50 62, 100 78, 75 100 C 50 122, 100 138, 75 152 M46 60 q 12 30 -2 60 M104 60 q -12 30 2 60"
+              fill="none"
+              stroke={ink}
+              strokeWidth="1.2"
+              opacity="0.4"
+            />
+            <rect x="14" y="184" width="122" height="130" fill="none" stroke={ink} strokeWidth="1.6" opacity="0.7" />
+            <path d="M24 196 h102 M24 302 h102" stroke={ink} strokeWidth="1" opacity="0.35" />
+          </svg>
+          {/* tech stickers */}
+          <div className="absolute inset-x-4 top-[196px] flex flex-wrap gap-1.5">
+            {doorStickerColors.slice(0, door.side === "left" ? 6 : 4).map((c, i) => (
+              <span
+                key={i}
+                className="h-6 w-6"
+                style={{ background: c, border: `1.5px solid ${ink}`, borderRadius: 4, opacity: 0.9 }}
+              />
+            ))}
+          </div>
+          {/* knob */}
           <span
-            className="absolute right-3 top-1/2 h-3 w-3 rounded-full"
-            style={{ border: `2px solid ${ink}`, background: paper }}
+            className="absolute top-1/2 h-3 w-3 rounded-full"
+            style={{
+              left: door.side === "left" ? 10 : undefined,
+              right: door.side === "left" ? undefined : 10,
+              border: `2px solid ${ink}`,
+              background: paper,
+            }}
           />
-          <p className="text-[10px] tracking-[0.25em]" style={{ opacity: 0.55 }}>
+          <p className="absolute -bottom-6 left-1/2 -translate-x-1/2 text-[10px] tracking-[0.22em]" style={{ opacity: 0.45 }}>
             {door.sub.toUpperCase()}
           </p>
         </div>
@@ -671,6 +741,7 @@ function Door({
     </div>
   );
 }
+
 
 
 
@@ -706,66 +777,228 @@ function RoomShell({
   );
 }
 
-/* ---------------- gallery ---------------- */
+/* ---------------- gallery: open-air terrace ---------------- */
+
+const kraft = "#e8dcc1";
+const kraftDark = "#cbb98f";
+
+const techTiles: Record<string, { label: string; bg: string; fg: string }> = {
+  HTML: { label: "5", bg: "#e44d26", fg: "#ffffff" },
+  "HTML / CSS": { label: "5", bg: "#e44d26", fg: "#ffffff" },
+  CSS: { label: "3", bg: "#2965f1", fg: "#ffffff" },
+  JS: { label: "JS", bg: "#f7df1e", fg: "#1f1f1f" },
+  JavaScript: { label: "JS", bg: "#f7df1e", fg: "#1f1f1f" },
+  "React.js": { label: "⚛", bg: "#61dafb", fg: "#0b2b33" },
+  "Node.js": { label: "N", bg: "#3c873a", fg: "#ffffff" },
+  PHP: { label: "php", bg: "#777bb3", fg: "#ffffff" },
+  Python: { label: "Py", bg: "#3776ab", fg: "#ffffff" },
+  "Machine Learning": { label: "ML", bg: "#f9a825", fg: "#1f1f1f" },
+  "Suno API": { label: "API", bg: "#2b2b2b", fg: "#ffffff" },
+};
+
+function TechTile({ tech }: { tech: string }) {
+  const t = techTiles[tech] ?? { label: tech.slice(0, 3), bg: "#ffffff", fg: ink };
+  return (
+    <div
+      title={tech}
+      className="flex h-10 w-10 items-center justify-center text-sm font-bold"
+      style={{
+        background: t.bg,
+        color: t.fg,
+        border: `2px solid ${ink}`,
+        borderRadius: 6,
+        boxShadow: `2px 2px 0 rgba(31,31,31,0.4)`,
+      }}
+    >
+      {t.label}
+    </div>
+  );
+}
+
+function Cloud({ x, y, s, o = 0.35 }: { x: string; y: string; s: number; o?: number }) {
+  return (
+    <svg
+      className="pointer-events-none absolute"
+      style={{ left: x, top: y, width: 150 * s, opacity: o }}
+      viewBox="0 0 150 60"
+      filter="url(#wobble)"
+      aria-hidden
+    >
+      <path
+        d="M14 50 C -4 50, 0 26, 20 28 C 24 8, 56 4, 66 22 C 80 8, 112 12, 114 30 C 138 26, 146 50, 126 50 Z"
+        fill="none"
+        stroke={ink}
+        strokeWidth="2"
+      />
+    </svg>
+  );
+}
+
+function Skyline() {
+  const rand = (i: number, a: number, b: number) => a + (((i * 9301 + 49297) % 233280) / 233280) * (b - a);
+  return (
+    <svg className="absolute inset-x-0 bottom-0 h-[190px] w-full" preserveAspectRatio="none" viewBox="0 0 1600 190" aria-hidden>
+      {Array.from({ length: 46 }).map((_, i) => {
+        const w = rand(i + 3, 18, 46);
+        const h = rand(i + 11, 34, 150);
+        const x = i * 35 + rand(i, -6, 6);
+        return (
+          <g key={i} opacity={0.28}>
+            <rect x={x} y={190 - h} width={w} height={h} fill="none" stroke={ink} strokeWidth="1.6" />
+            {Array.from({ length: Math.max(1, Math.floor(h / 26)) }).map((__, r) => (
+              <line
+                key={r}
+                x1={x + 3}
+                x2={x + w - 3}
+                y1={190 - h + 12 + r * 24}
+                y2={190 - h + 12 + r * 24}
+                stroke={ink}
+                strokeWidth="1"
+              />
+            ))}
+          </g>
+        );
+      })}
+    </svg>
+  );
+}
+
+function Balustrade() {
+  return (
+    <div className="pointer-events-none absolute inset-x-0 bottom-[110px] h-[130px]" aria-hidden>
+      <div className="absolute inset-x-0 top-0 h-[7px]" style={{ border: `2px solid ${ink}`, background: paper, opacity: 0.85 }} />
+      <div className="absolute inset-x-0 bottom-0 h-[7px]" style={{ border: `2px solid ${ink}`, background: paper, opacity: 0.85 }} />
+      <div className="absolute inset-x-0 top-[7px] bottom-[7px] flex justify-between px-1">
+        {Array.from({ length: 34 }).map((_, i) => (
+          <svg key={i} viewBox="0 0 24 100" className="h-full w-[26px]" style={{ opacity: 0.5 }}>
+            <path
+              d="M4 0 h16 M6 6 C 20 20, 2 30, 18 44 C 4 58, 20 70, 6 84 M4 96 h16"
+              fill="none"
+              stroke={ink}
+              strokeWidth="2"
+            />
+          </svg>
+        ))}
+      </div>
+    </div>
+  );
+}
 
 function GalleryRoom() {
   const [open, setOpen] = useState<string | null>(null);
-  const railRef = useRef<HTMLDivElement>(null);
   const active = projects.find((p) => p.id === open);
+  const wall = [...projects, ...projects.slice(0, 2)];
 
   return (
-    <RoomShell title="THE GALLERY" caption="Six things I built, framed on the wall.">
-      {/* skyline + wall */}
-      <div className="relative">
-        <div
-          className="pointer-events-none absolute inset-x-0 bottom-0 h-24"
-          style={{
-            backgroundImage: `repeating-linear-gradient(90deg, ${ink} 0 2px, transparent 2px 46px)`,
-            opacity: 0.25,
-          }}
-        />
-        <div
-          ref={railRef}
-          className="flex snap-x gap-8 overflow-x-auto pb-16 pt-4"
-          style={{ scrollbarWidth: "none" }}
-        >
-          {projects.map((p, i) => (
-            <motion.button
-              key={p.id}
-              onClick={() => setOpen(p.id)}
-              className="shrink-0 snap-center"
-              initial={{ opacity: 0, y: 30, rotate: i % 2 ? 2 : -2 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.1 + i * 0.08 }}
-              whileHover={{ y: -10, rotate: 0 }}
-            >
-              {/* hanging string */}
-              <div className="mx-auto h-8 w-px" style={{ background: ink, opacity: 0.5 }} />
-              <SketchFrame className="w-[240px] p-3" rotate={i % 2 ? 1.2 : -1.2}>
-                <div
-                  className="mb-3 flex h-[150px] items-center justify-center"
-                  style={{
-                    border: `1.5px solid ${ink}`,
-                    backgroundImage:
-                      "repeating-linear-gradient(45deg, rgba(31,31,31,0.10) 0 1px, transparent 1px 9px)",
-                  }}
-                >
-                  <span className="px-4 text-center text-lg leading-tight" style={{ fontFamily: script }}>
-                    {p.title.split("—")[0]}
-                  </span>
+    <motion.div
+      className="fixed inset-0 z-20 overflow-hidden"
+      style={{ background: paper, backgroundImage: paperTexture }}
+      initial={{ opacity: 0, scale: 1.12, filter: "blur(8px)" }}
+      animate={{ opacity: 1, scale: 1, filter: "blur(0px)" }}
+      exit={{ opacity: 0, scale: 0.97 }}
+      transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
+    >
+      {/* sky */}
+      <Cloud x="4%" y="16%" s={1.1} />
+      <Cloud x="26%" y="8%" s={0.8} o={0.25} />
+      <Cloud x="52%" y="18%" s={1.4} o={0.3} />
+      <Cloud x="76%" y="6%" s={1} o={0.22} />
+      <Cloud x="88%" y="22%" s={1.6} o={0.3} />
+
+      {/* city + terrace */}
+      <div className="absolute inset-x-0 bottom-[150px] h-[190px]">
+        <Skyline />
+      </div>
+      <Balustrade />
+      {/* herringbone floor */}
+      <div
+        className="absolute inset-x-0 bottom-0 h-[118px]"
+        style={{
+          borderTop: `2px solid ${ink}`,
+          backgroundImage:
+            "repeating-linear-gradient(45deg, rgba(31,31,31,0.22) 0 1.4px, transparent 1.4px 26px), repeating-linear-gradient(-45deg, rgba(31,31,31,0.22) 0 1.4px, transparent 1.4px 26px)",
+        }}
+      />
+
+      {/* horizontally scrollable wall of framed drawings hung on a wire */}
+      <div
+        className="absolute inset-x-0 top-[16%] overflow-x-auto overflow-y-hidden pb-6"
+        style={{ scrollbarWidth: "none" }}
+      >
+        <div className="relative h-[340px]" style={{ width: wall.length * 260 + 160 }}>
+          {/* sagging wire */}
+          <svg className="absolute left-0 top-[26px] h-[70px]" style={{ width: wall.length * 260 + 160 }} preserveAspectRatio="none" viewBox={`0 0 ${wall.length * 260 + 160} 70`}>
+            <path
+              d={`M0 8 Q ${(wall.length * 260 + 160) / 2} 62, ${wall.length * 260 + 160} 8`}
+              fill="none"
+              stroke={ink}
+              strokeWidth="2"
+              opacity="0.7"
+            />
+          </svg>
+          {wall.map((p, i) => {
+            const t = wall.length > 1 ? i / (wall.length - 1) : 0.5;
+            const sag = Math.sin(Math.PI * t) * 46;
+            return (
+              <motion.button
+                key={`${p.id}-${i}`}
+                onClick={() => setOpen(p.id)}
+                className="absolute top-0 text-left"
+                style={{ left: 80 + i * 260 }}
+                initial={{ opacity: 0, y: -14 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 0.1 + i * 0.06 }}
+                whileHover={{ y: -8 }}
+              >
+                <div className="relative" style={{ marginTop: 8 + sag }}>
+                  <div className="mx-auto h-6 w-px" style={{ background: ink, opacity: 0.6 }} />
+                  <div
+                    className="w-[210px] p-3"
+                    style={{
+                      background: paper,
+                      border: `2.5px solid ${ink}`,
+                      boxShadow: `4px 5px 0 rgba(31,31,31,0.28)`,
+                      transform: `rotate(${i % 2 ? 0.8 : -0.8}deg)`,
+                    }}
+                  >
+                    <p className="mb-2 text-center text-[11px] tracking-[0.22em]" style={{ opacity: 0.7 }}>
+                      {p.title.split("—")[0].trim().toUpperCase()}
+                    </p>
+                    <div
+                      className="flex h-[150px] items-center justify-center p-2"
+                      style={{
+                        border: `1.5px solid rgba(31,31,31,0.6)`,
+                        backgroundImage: "repeating-linear-gradient(45deg, rgba(31,31,31,0.07) 0 1px, transparent 1px 9px)",
+                      }}
+                    >
+                      <span className="text-center text-sm leading-snug" style={{ opacity: 0.65 }}>
+                        {p.description.slice(0, 62)}…
+                      </span>
+                    </div>
+                  </div>
                 </div>
-                <p className="text-[11px] tracking-[0.2em]" style={{ opacity: 0.6 }}>
-                  {p.tech.slice(0, 3).join(" · ").toUpperCase()}
-                </p>
-              </SketchFrame>
-            </motion.button>
-          ))}
+              </motion.button>
+            );
+          })}
         </div>
-        <p className="text-center text-xs" style={{ opacity: 0.5 }}>
-          drag / scroll sideways · click a frame for details
-        </p>
       </div>
 
+      {/* art critic plaque */}
+      <div className="absolute bottom-[18px] left-1/2 -translate-x-1/2">
+        <div
+          className="flex items-center gap-2 px-3 py-1"
+          style={{ background: paper, border: `1.5px solid ${ink}` }}
+        >
+          <span className="h-3 w-3" style={{ border: `1.5px solid ${ink}` }} />
+          <span className="text-[11px] leading-tight">
+            <span style={{ fontFamily: script }}>ART CRITIC</span>
+            <br />
+            <span style={{ opacity: 0.6 }}>Click project to inspect</span>
+          </span>
+        </div>
+      </div>
+
+      {/* project details — kraft panel like the reference */}
       <AnimatePresence>
         {active && (
           <motion.div
@@ -773,69 +1006,60 @@ function GalleryRoom() {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            style={{ background: "rgba(31,31,31,0.35)", backdropFilter: "blur(3px)" }}
             onClick={() => setOpen(null)}
           >
             <motion.div
-              initial={{ scale: 0.85, y: 30 }}
-              animate={{ scale: 1, y: 0 }}
-              exit={{ scale: 0.9, opacity: 0 }}
-              transition={{ type: "spring", damping: 18 }}
+              initial={{ scale: 0.7, y: 40, opacity: 0 }}
+              animate={{ scale: 1, y: 0, opacity: 1 }}
+              exit={{ scale: 0.8, opacity: 0 }}
+              transition={{ type: "spring", damping: 20, stiffness: 220 }}
               onClick={(e) => e.stopPropagation()}
-              className="w-full max-w-lg"
+              className="w-full max-w-[420px] p-3"
+              style={{
+                background: kraft,
+                border: `3px solid ${kraftDark}`,
+                boxShadow: `6px 8px 0 rgba(31,31,31,0.3)`,
+              }}
             >
-              <SketchFrame className="p-6" rotate={-0.6}>
-                <p className="text-xs tracking-[0.3em]" style={{ opacity: 0.55 }}>
-                  PROJECT DETAILS
-                </p>
-                <h3 className="mt-2 text-3xl leading-tight" style={{ fontFamily: script }}>
-                  {active.title}
-                </h3>
-                <p className="mt-3 text-sm leading-relaxed" style={{ opacity: 0.8 }}>
-                  {active.description}
-                </p>
-                <p className="mt-5 text-xs tracking-[0.3em]" style={{ opacity: 0.55 }}>
-                  TECH STACK
-                </p>
-                <div className="mt-2 flex flex-wrap gap-2">
+              <div className="p-4" style={{ border: `2px solid ${kraftDark}`, background: "rgba(255,255,255,0.35)" }}>
+                <p className="text-center text-lg font-bold tracking-wide">PROJECT DETAILS:</p>
+                <p className="mt-3 text-center text-[13px] leading-relaxed">{active.description}</p>
+              </div>
+
+              <div className="mt-3 p-3" style={{ border: `2px solid ${kraftDark}`, background: "rgba(255,255,255,0.35)" }}>
+                <p className="text-center text-sm font-bold tracking-[0.18em]">TECH STACK</p>
+                <div className="mt-3 flex flex-wrap justify-center gap-3">
                   {active.tech.map((t) => (
-                    <span
-                      key={t}
-                      className="px-3 py-1 text-xs"
-                      style={{ border: `1.5px solid ${ink}`, borderRadius: "10px 6px 12px 5px" }}
-                    >
-                      {t}
-                    </span>
+                    <TechTile key={t} tech={t} />
                   ))}
                 </div>
-                <div className="mt-6 flex gap-3">
-                  {active.liveUrl && (
-                    <a
-                      href={active.liveUrl}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="flex-1 py-2 text-center text-sm"
-                      style={{ border: `2px solid ${ink}`, boxShadow: `3px 3px 0 ${ink}`, color: ink, textDecoration: "none" }}
-                    >
-                      OPEN PROJECT ↗
-                    </a>
-                  )}
-                  <button
-                    onClick={() => setOpen(null)}
-                    className="px-4 py-2 text-sm"
-                    style={{ border: `2px dashed ${ink}` }}
-                  >
-                    close
-                  </button>
-                </div>
-              </SketchFrame>
+              </div>
+
+              <a
+                href={active.liveUrl ?? active.githubUrl ?? profile.github}
+                target="_blank"
+                rel="noreferrer"
+                className="mt-3 block py-3 text-center text-base font-bold tracking-[0.12em]"
+                style={{
+                  border: `2px solid ${kraftDark}`,
+                  background: "rgba(255,255,255,0.35)",
+                  color: ink,
+                  textDecoration: "none",
+                }}
+              >
+                OPEN PROJECT
+              </a>
+              <button onClick={() => setOpen(null)} className="mt-2 w-full text-center text-[11px]" style={{ opacity: 0.6 }}>
+                click anywhere to close
+              </button>
             </motion.div>
           </motion.div>
         )}
       </AnimatePresence>
-    </RoomShell>
+    </motion.div>
   );
 }
+
 
 /* ---------------- studio ---------------- */
 
