@@ -426,17 +426,45 @@ function Entrance({ walkingIn, onEnter }: { walkingIn: boolean; onEnter: () => v
 /* ---------------- corridor (CSS 3D) ---------------- */
 
 /* hall geometry, in px */
-const HW = 620; // half width — wall x position
-const FLOOR_Y = 250; // floor plane, below screen center
-const WALL_TOP = -330; // ceiling plane
+const HW = 560; // half width — wall x position
+const FLOOR_Y = 190; // floor plane, below screen center
+const WALL_TOP = -380; // ceiling plane
 const HALL_LEN = 6000;
 
 const wallArt = [
-  { z: -520, side: "right" as const, w: 150, h: 120, label: "sketch #1" },
-  { z: -1150, side: "left" as const, w: 130, h: 160, label: "self portrait" },
-  { z: -1850, side: "right" as const, w: 160, h: 120, label: "night notes" },
-  { z: -2500, side: "left" as const, w: 150, h: 120, label: "loose lines" },
+  { z: -700, side: "right" as const, w: 140, h: 110, label: "sketch #1" },
+  { z: -1500, side: "left" as const, w: 120, h: 150, label: "self portrait" },
+  { z: -2400, side: "right" as const, w: 150, h: 110, label: "night notes" },
 ];
+
+/* the big hand-drawn name that greets you inside the hall */
+function HallTitle() {
+  return (
+    <div
+      className="pointer-events-none absolute left-1/2 top-1/2"
+      style={{ transform: "translate(-50%, -50%) translateY(-90px) translateZ(-420px)" }}
+    >
+      <div className="relative flex flex-col items-center">
+        <svg width="26" height="26" viewBox="0 0 26 26" className="mb-1" aria-hidden>
+          <circle cx="13" cy="13" r="6" fill="none" stroke={ink} strokeWidth="1.6" />
+          <path d="M13 0 v5 M13 21 v5 M0 13 h5 M21 13 h5" stroke={ink} strokeWidth="1.4" />
+        </svg>
+        <h1
+          className="text-[68px] leading-none tracking-[0.06em]"
+          style={{ fontFamily: hand, WebkitTextStroke: `1px ${ink}`, color: "transparent" }}
+        >
+          {profile.shortName.toUpperCase()}
+        </h1>
+        <p className="mt-1 text-lg tracking-[0.35em]" style={{ fontFamily: script, opacity: 0.6 }}>
+          creative developer
+        </p>
+        <svg width="240" height="30" viewBox="0 0 240 30" className="mt-1" aria-hidden>
+          <path d="M6 18 q 60 -14 114 0 q 54 14 114 -4" fill="none" stroke={ink} strokeWidth="1.6" opacity="0.45" />
+        </svg>
+      </div>
+    </div>
+  );
+}
 
 function Corridor({
   depth,
@@ -461,7 +489,7 @@ function Corridor({
   return (
     <div
       className="relative flex h-screen items-center justify-center"
-      style={{ perspective: "760px", perspectiveOrigin: "50% 46%" }}
+      style={{ perspective: "700px", perspectiveOrigin: "50% 38%" }}
     >
       {/* static shell — plank floor, blank walls, light at the end */}
       <div className="absolute inset-0" style={{ transformStyle: "preserve-3d" }}>
@@ -476,7 +504,7 @@ function Corridor({
             transform: `translateY(${FLOOR_Y}px) rotateX(90deg)`,
             background: paper,
             backgroundImage:
-              "repeating-linear-gradient(90deg, rgba(31,31,31,0.40) 0 1.4px, transparent 1.4px 62px), repeating-linear-gradient(90deg, rgba(31,31,31,0.10) 0 1px, transparent 1px 16px), repeating-linear-gradient(0deg, rgba(31,31,31,0.07) 0 1px, transparent 1px 220px)",
+              "repeating-linear-gradient(90deg, rgba(31,31,31,0.42) 0 1.6px, transparent 1.6px 56px), repeating-linear-gradient(90deg, rgba(31,31,31,0.12) 0 1px, transparent 1px 14px), repeating-linear-gradient(0deg, rgba(31,31,31,0.08) 0 1.2px, transparent 1.2px 260px)",
           }}
         />
         {/* ceiling */}
@@ -498,12 +526,12 @@ function Corridor({
         <motion.div
           className="absolute left-1/2 top-1/2"
           style={{
-            width: 200,
-            height: 150,
-            marginLeft: -100,
-            transform: `translateY(-40px) translateZ(-1500px)`,
+            width: 180,
+            height: 140,
+            marginLeft: -90,
+            transform: `translateY(-30px) translateZ(-1500px)`,
             background: "#ffffff",
-            boxShadow: "0 0 160px 120px rgba(255,255,255,0.95)",
+            boxShadow: "0 0 170px 130px rgba(255,255,255,0.95)",
           }}
           animate={{ opacity: [0.88, 1, 0.88] }}
           transition={{ duration: 3.4, repeat: Infinity }}
@@ -511,7 +539,7 @@ function Corridor({
       </div>
 
 
-      {/* things that come toward you: art + doors */}
+      {/* things that come toward you: title, art + doors */}
       <motion.div
         className="absolute inset-0"
         style={{ transformStyle: "preserve-3d" }}
@@ -530,11 +558,12 @@ function Corridor({
           stiffness: 70,
         }}
       >
+        <HallTitle />
         {wallArt.map((a, i) => (
           <WallArt key={`w${i}`} {...a} />
         ))}
         {doors.map((d, i) => (
-          <Door key={d.id} door={d} z={-900 - i * 620} onEnter={onEnter} />
+          <Door key={d.id} door={d} z={-1000 - i * 640} onEnter={onEnter} />
         ))}
       </motion.div>
 
@@ -548,6 +577,7 @@ function Corridor({
     </div>
   );
 }
+
 
 function SideWall({ side }: { side: "left" | "right" }) {
   return (
