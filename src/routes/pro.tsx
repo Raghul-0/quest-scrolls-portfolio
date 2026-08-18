@@ -619,7 +619,9 @@ function WallArt({
   );
 }
 
-const DOOR_H = 260;
+const DOOR_H = 330;
+
+const doorStickerColors = ["#e44d26", "#2965f1", "#f7df1e", "#61dafb", "#3c873a", "#777bb3"];
 
 function Door({
   door,
@@ -641,29 +643,62 @@ function Door({
       }}
     >
       <button onClick={() => onEnter(door.id)} className="group block text-left" style={{ cursor: "pointer" }}>
-        <div className="absolute -top-16 left-1/2 -translate-x-1/2">
-          <SketchFrame className="whitespace-nowrap px-4 py-1" rotate={door.side === "left" ? -2 : 2}>
-            <p className="text-center text-sm tracking-[0.2em]">{door.label}</p>
-          </SketchFrame>
+        {/* hanging signboard */}
+        <div className="absolute -top-[74px] left-1/2 -translate-x-1/2">
+          <div className="relative flex justify-center">
+            <span className="absolute -top-4 left-3 h-4 w-px" style={{ background: ink, opacity: 0.6 }} />
+            <span className="absolute -top-4 right-3 h-4 w-px" style={{ background: ink, opacity: 0.6 }} />
+            <div
+              className="whitespace-nowrap px-4 py-1 text-center"
+              style={{ background: paper, border: `2px solid ${ink}`, boxShadow: `2px 3px 0 rgba(31,31,31,0.35)` }}
+            >
+              <p className="text-[13px] leading-tight tracking-[0.14em]">{door.label}</p>
+            </div>
+          </div>
         </div>
+
+        {/* the door itself */}
         <div
-          className="relative flex flex-col items-center justify-end pb-8 transition-transform duration-300 group-hover:scale-[1.03]"
+          className="relative transition-transform duration-300 group-hover:scale-[1.02]"
           style={{
             height: DOOR_H,
-            width: 156,
+            width: 150,
             background: paper,
             border: `2.5px solid ${ink}`,
-
-            borderRadius: "6px 6px 2px 2px",
-            boxShadow: `3px 4px 0 rgba(31,31,31,0.45)`,
+            borderRadius: "4px 4px 0 0",
+            boxShadow: `3px 4px 0 rgba(31,31,31,0.35)`,
           }}
         >
-          <div className="absolute inset-3" style={{ border: `1px dashed rgba(31,31,31,0.35)` }} />
+          {/* carved panel ornament */}
+          <svg viewBox="0 0 150 330" className="absolute inset-0 h-full w-full" preserveAspectRatio="none">
+            <rect x="14" y="16" width="122" height="150" fill="none" stroke={ink} strokeWidth="1.6" opacity="0.7" />
+            <rect x="24" y="26" width="102" height="130" fill="none" stroke={ink} strokeWidth="1" opacity="0.45" />
+            <path
+              d="M75 40 C 50 62, 100 78, 75 100 C 50 122, 100 138, 75 152 M46 60 q 12 30 -2 60 M104 60 q -12 30 2 60"
+              fill="none"
+              stroke={ink}
+              strokeWidth="1.2"
+              opacity="0.4"
+            />
+            <rect x="14" y="184" width="122" height="130" fill="none" stroke={ink} strokeWidth="1.6" opacity="0.7" />
+            <path d="M24 196 h102 M24 302 h102" stroke={ink} strokeWidth="1" opacity="0.35" />
+          </svg>
+          {/* tech stickers */}
+          <div className="absolute inset-x-4 top-[196px] flex flex-wrap gap-1.5">
+            {doorStickerColors.slice(0, door.side === "left" ? 6 : 4).map((c, i) => (
+              <span
+                key={i}
+                className="h-6 w-6"
+                style={{ background: c, border: `1.5px solid ${ink}`, borderRadius: 4, opacity: 0.9 }}
+              />
+            ))}
+          </div>
+          {/* knob */}
           <span
-            className="absolute right-3 top-1/2 h-3 w-3 rounded-full"
-            style={{ border: `2px solid ${ink}`, background: paper }}
+            className="absolute top-1/2 h-3 w-3 rounded-full"
+            style={{ [door.side === "left" ? "left" : "right"]: 10, border: `2px solid ${ink}`, background: paper }}
           />
-          <p className="text-[10px] tracking-[0.25em]" style={{ opacity: 0.55 }}>
+          <p className="absolute -bottom-6 left-1/2 -translate-x-1/2 text-[10px] tracking-[0.22em]" style={{ opacity: 0.45 }}>
             {door.sub.toUpperCase()}
           </p>
         </div>
@@ -671,6 +706,7 @@ function Door({
     </div>
   );
 }
+
 
 
 
