@@ -726,7 +726,12 @@ function Door({
           {/* knob */}
           <span
             className="absolute top-1/2 h-3 w-3 rounded-full"
-            style={{ [door.side === "left" ? "left" : "right"]: 10, border: `2px solid ${ink}`, background: paper }}
+            style={{
+              left: door.side === "left" ? 10 : undefined,
+              right: door.side === "left" ? undefined : 10,
+              border: `2px solid ${ink}`,
+              background: paper,
+            }}
           />
           <p className="absolute -bottom-6 left-1/2 -translate-x-1/2 text-[10px] tracking-[0.22em]" style={{ opacity: 0.45 }}>
             {door.sub.toUpperCase()}
