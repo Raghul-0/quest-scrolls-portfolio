@@ -302,34 +302,41 @@ function Entrance({ walkingIn, onEnter }: { walkingIn: boolean; onEnter: () => v
           }}
         />
 
-        {/* tree, left */}
+        {/* tree, left — trunk rooted in the ground */}
         <svg
-          className="absolute bottom-[16%] left-[3%] h-[74%] w-[34%]"
-          viewBox="0 0 300 500"
+          className="absolute bottom-[13%] left-[4%] h-[70%] w-[26%]"
+          viewBox="0 0 300 520"
           filter="url(#wobble)"
           preserveAspectRatio="xMinYMax meet"
         >
-          <path d="M150 500 L150 250" stroke={ink} strokeWidth="4" fill="none" />
+          {/* soil mound */}
+          <path d="M104 512 q 46 -20 92 0" stroke={ink} strokeWidth="2" fill="none" opacity="0.5" />
+          {/* trunk, continuous into the canopy */}
+          <path d="M138 514 C 140 420, 146 340, 150 232" stroke={ink} strokeWidth="5" fill="none" />
+          <path d="M162 514 C 160 430, 156 350, 152 236" stroke={ink} strokeWidth="3" fill="none" opacity="0.6" />
+          {/* branches, all starting on the trunk */}
           <path
-            d="M150 300 C 110 268, 96 232, 70 210 M150 330 C 196 300, 214 264, 236 244 M150 268 C 132 236, 126 208, 132 178 M150 262 C 172 232, 182 208, 182 176"
+            d="M148 300 C 124 282, 108 258, 92 240 M151 336 C 178 314, 198 292, 214 272 M149 258 C 134 236, 128 214, 130 192 M152 250 C 168 228, 176 208, 176 188"
             stroke={ink}
             strokeWidth="2.4"
             fill="none"
           />
+          {/* canopy sitting on top of the trunk */}
           <path
-            d="M150 190 C 70 190, 34 128, 74 88 C 66 42, 130 12, 168 40 C 224 18, 268 66, 244 110 C 274 152, 224 196, 150 190 Z"
-            fill="none"
+            d="M150 234 C 78 234, 44 178, 78 138 C 70 92, 130 64, 168 90 C 220 68, 262 112, 240 154 C 266 194, 220 240, 150 234 Z"
+            fill={paper}
             stroke={ink}
-            strokeWidth="2.6"
+            strokeWidth="2.8"
           />
           <path
-            d="M96 110 q 22 -18 40 6 M170 76 q 26 -12 40 14 M120 152 q 30 -16 52 8"
+            d="M100 160 q 22 -18 40 6 M172 126 q 26 -12 40 14 M124 200 q 30 -16 52 8"
             stroke={ink}
             strokeWidth="1.4"
             fill="none"
             opacity="0.4"
           />
         </svg>
+
 
         {/* window, right */}
         <svg
@@ -666,6 +673,9 @@ function Door({
     <div
       className="absolute left-1/2 top-1/2"
       style={{
+        width: 150,
+        height: DOOR_H,
+        transformOrigin: "0% 0%",
         transform: `translateX(${door.side === "left" ? -HW : HW}px) translateY(${
           FLOOR_Y - DOOR_H
         }px) translateZ(${z}px) rotateY(${door.side === "left" ? 90 : -90}deg)`,
@@ -673,19 +683,34 @@ function Door({
       }}
     >
       <button onClick={() => onEnter(door.id)} className="group block text-left" style={{ cursor: "pointer" }}>
-        {/* hanging signboard */}
-        <div className="absolute -top-[74px] left-1/2 -translate-x-1/2">
+        {/* hanging signboard, angled toward the camera so the title reads clearly */}
+        <div
+          className="absolute -top-[86px] left-1/2 -translate-x-1/2"
+          style={{
+            transformStyle: "preserve-3d",
+            transform: `rotateY(${door.side === "left" ? -62 : 62}deg)`,
+          }}
+        >
           <div className="relative flex justify-center">
-            <span className="absolute -top-4 left-3 h-4 w-px" style={{ background: ink, opacity: 0.6 }} />
-            <span className="absolute -top-4 right-3 h-4 w-px" style={{ background: ink, opacity: 0.6 }} />
+            <span className="absolute -top-5 left-4 h-5 w-px" style={{ background: ink, opacity: 0.6 }} />
+            <span className="absolute -top-5 right-4 h-5 w-px" style={{ background: ink, opacity: 0.6 }} />
             <div
-              className="whitespace-nowrap px-4 py-1 text-center"
-              style={{ background: paper, border: `2px solid ${ink}`, boxShadow: `2px 3px 0 rgba(31,31,31,0.35)` }}
+              className="whitespace-nowrap px-5 py-1.5 text-center"
+              style={{ background: paper, border: `2.5px solid ${ink}`, boxShadow: `3px 4px 0 rgba(31,31,31,0.35)` }}
             >
-              <p className="text-[13px] leading-tight tracking-[0.14em]">{door.label}</p>
+              <p className="text-[17px] leading-tight tracking-[0.16em]">{door.label}</p>
             </div>
           </div>
         </div>
+
+        {/* title plate carved on the door face */}
+        <div className="absolute left-1/2 top-3 z-10 -translate-x-1/2 whitespace-nowrap px-2">
+          <p className="text-[13px] tracking-[0.18em]" style={{ fontFamily: hand }}>
+            {door.label}
+          </p>
+          <span className="mt-0.5 block h-px w-full" style={{ background: ink, opacity: 0.5 }} />
+        </div>
+
 
         {/* the door itself */}
         <div
