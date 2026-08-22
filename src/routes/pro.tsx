@@ -703,65 +703,74 @@ function Door({
           </div>
         </div>
 
-        {/* title plate carved on the door face */}
-        <div className="absolute left-1/2 top-3 z-10 -translate-x-1/2 whitespace-nowrap px-2">
-          <p className="text-[13px] tracking-[0.18em]" style={{ fontFamily: hand }}>
-            {door.label}
-          </p>
-          <span className="mt-0.5 block h-px w-full" style={{ background: ink, opacity: 0.5 }} />
-        </div>
-
-
-        {/* the door itself */}
+        {/* the door itself — wooden, it lifts and colours up as you point at it */}
         <div
-          className="relative transition-transform duration-300 group-hover:scale-[1.02]"
+          className="relative transition-all duration-300 group-hover:scale-[1.04] group-hover:brightness-105"
           style={{
             height: DOOR_H,
             width: 150,
-            background: paper,
-            border: `2.5px solid ${ink}`,
-            borderRadius: "4px 4px 0 0",
-            boxShadow: `3px 4px 0 rgba(31,31,31,0.35)`,
+            background: wood,
+            backgroundImage:
+              "repeating-linear-gradient(0deg, rgba(90,52,20,0.16) 0 1.5px, transparent 1.5px 22px), linear-gradient(100deg, rgba(255,255,255,0.35), rgba(120,72,30,0.14))",
+            border: `3px solid ${woodInk}`,
+            borderRadius: "5px 5px 0 0",
+            boxShadow: `4px 5px 0 rgba(31,31,31,0.35)`,
           }}
         >
-          {/* carved panel ornament */}
+          {/* carved panels */}
           <svg viewBox="0 0 150 330" className="absolute inset-0 h-full w-full" preserveAspectRatio="none">
-            <rect x="14" y="16" width="122" height="150" fill="none" stroke={ink} strokeWidth="1.6" opacity="0.7" />
-            <rect x="24" y="26" width="102" height="130" fill="none" stroke={ink} strokeWidth="1" opacity="0.45" />
-            <path
-              d="M75 40 C 50 62, 100 78, 75 100 C 50 122, 100 138, 75 152 M46 60 q 12 30 -2 60 M104 60 q -12 30 2 60"
-              fill="none"
-              stroke={ink}
-              strokeWidth="1.2"
-              opacity="0.4"
-            />
-            <rect x="14" y="184" width="122" height="130" fill="none" stroke={ink} strokeWidth="1.6" opacity="0.7" />
-            <path d="M24 196 h102 M24 302 h102" stroke={ink} strokeWidth="1" opacity="0.35" />
+            <rect x="14" y="16" width="122" height="140" fill="rgba(255,255,255,0.35)" stroke={woodInk} strokeWidth="2" />
+            <rect x="24" y="26" width="102" height="120" fill="none" stroke={woodInk} strokeWidth="1" opacity="0.5" />
+            <rect x="14" y="176" width="122" height="138" fill="rgba(255,255,255,0.28)" stroke={woodInk} strokeWidth="2" />
           </svg>
-          {/* tech stickers */}
-          <div className="absolute inset-x-4 top-[196px] flex flex-wrap gap-1.5">
+          {/* tech stickers stuck on the lower panel */}
+          <div className="absolute inset-x-6 top-[192px] flex flex-wrap gap-1.5">
             {doorStickerColors.slice(0, door.side === "left" ? 6 : 4).map((c, i) => (
               <span
                 key={i}
-                className="h-6 w-6"
-                style={{ background: c, border: `1.5px solid ${ink}`, borderRadius: 4, opacity: 0.9 }}
+                className="h-7 w-7"
+                style={{
+                  background: c,
+                  border: `1.5px solid ${ink}`,
+                  borderRadius: 5,
+                  transform: `rotate(${i % 2 ? 4 : -4}deg)`,
+                }}
               />
             ))}
           </div>
           {/* knob */}
           <span
-            className="absolute top-1/2 h-3 w-3 rounded-full"
+            className="absolute top-1/2 h-3.5 w-3.5 rounded-full"
             style={{
               left: door.side === "left" ? 10 : undefined,
               right: door.side === "left" ? undefined : 10,
-              border: `2px solid ${ink}`,
+              border: `2px solid ${woodInk}`,
               background: paper,
             }}
           />
-          <p className="absolute -bottom-6 left-1/2 -translate-x-1/2 text-[10px] tracking-[0.22em]" style={{ opacity: 0.45 }}>
+          <p
+            className="absolute -bottom-6 left-1/2 -translate-x-1/2 whitespace-nowrap text-[10px] tracking-[0.22em]"
+            style={{ opacity: 0.5 }}
+          >
             {door.sub.toUpperCase()}
           </p>
         </div>
+
+        {/* hand-drawn arrow pointing at the door, like the reference */}
+        <svg
+          className="pointer-events-none absolute -top-8"
+          style={{ [door.side === "left" ? "right" : "left"]: -96 } as React.CSSProperties}
+          width="96"
+          height="70"
+          viewBox="0 0 96 70"
+          aria-hidden
+        >
+          <g transform={door.side === "left" ? "scale(-1,1) translate(-96,0)" : undefined}>
+            <path d="M8 12 C 40 6, 74 22, 82 52" fill="none" stroke={ink} strokeWidth="2" opacity="0.55" />
+            <path d="M82 52 l -12 -10 M82 52 l 4 -15" fill="none" stroke={ink} strokeWidth="2" opacity="0.55" />
+          </g>
+        </svg>
+
       </button>
     </div>
   );
