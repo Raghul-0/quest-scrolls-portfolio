@@ -673,6 +673,9 @@ function Door({
     <div
       className="absolute left-1/2 top-1/2"
       style={{
+        width: 150,
+        height: DOOR_H,
+        transformOrigin: "0% 0%",
         transform: `translateX(${door.side === "left" ? -HW : HW}px) translateY(${
           FLOOR_Y - DOOR_H
         }px) translateZ(${z}px) rotateY(${door.side === "left" ? 90 : -90}deg)`,
@@ -680,19 +683,34 @@ function Door({
       }}
     >
       <button onClick={() => onEnter(door.id)} className="group block text-left" style={{ cursor: "pointer" }}>
-        {/* hanging signboard */}
-        <div className="absolute -top-[74px] left-1/2 -translate-x-1/2">
+        {/* hanging signboard, angled toward the camera so the title reads clearly */}
+        <div
+          className="absolute -top-[86px] left-1/2 -translate-x-1/2"
+          style={{
+            transformStyle: "preserve-3d",
+            transform: `rotateY(${door.side === "left" ? -62 : 62}deg)`,
+          }}
+        >
           <div className="relative flex justify-center">
-            <span className="absolute -top-4 left-3 h-4 w-px" style={{ background: ink, opacity: 0.6 }} />
-            <span className="absolute -top-4 right-3 h-4 w-px" style={{ background: ink, opacity: 0.6 }} />
+            <span className="absolute -top-5 left-4 h-5 w-px" style={{ background: ink, opacity: 0.6 }} />
+            <span className="absolute -top-5 right-4 h-5 w-px" style={{ background: ink, opacity: 0.6 }} />
             <div
-              className="whitespace-nowrap px-4 py-1 text-center"
-              style={{ background: paper, border: `2px solid ${ink}`, boxShadow: `2px 3px 0 rgba(31,31,31,0.35)` }}
+              className="whitespace-nowrap px-5 py-1.5 text-center"
+              style={{ background: paper, border: `2.5px solid ${ink}`, boxShadow: `3px 4px 0 rgba(31,31,31,0.35)` }}
             >
-              <p className="text-[13px] leading-tight tracking-[0.14em]">{door.label}</p>
+              <p className="text-[17px] leading-tight tracking-[0.16em]">{door.label}</p>
             </div>
           </div>
         </div>
+
+        {/* title plate carved on the door face */}
+        <div className="absolute left-1/2 top-3 z-10 -translate-x-1/2 whitespace-nowrap px-2">
+          <p className="text-[13px] tracking-[0.18em]" style={{ fontFamily: hand }}>
+            {door.label}
+          </p>
+          <span className="mt-0.5 block h-px w-full" style={{ background: ink, opacity: 0.5 }} />
+        </div>
+
 
         {/* the door itself */}
         <div
