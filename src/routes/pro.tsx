@@ -30,6 +30,9 @@ const hand = "'Architects Daughter', 'Patrick Hand', cursive";
 const script = "'Caveat', cursive";
 const ink = "#1f1f1f";
 const paper = "#f7f5f0";
+const wood = "#d3a26a";
+const woodInk = "#6b4420";
+
 
 const paperTexture =
   "repeating-linear-gradient(102deg, rgba(0,0,0,0.018) 0 1px, transparent 1px 4px), repeating-linear-gradient(6deg, rgba(0,0,0,0.014) 0 1px, transparent 1px 6px)";
