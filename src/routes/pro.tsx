@@ -624,6 +624,8 @@ function Corridor({
         }}
       >
         <HallTitle />
+        <WaveGuy fade={depth > 0.06 ? 0 : 1} />
+
         {wallArt.map((a, i) => (
           <WallArt key={`w${i}`} {...a} />
         ))}
