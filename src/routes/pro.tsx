@@ -30,6 +30,9 @@ const hand = "'Architects Daughter', 'Patrick Hand', cursive";
 const script = "'Caveat', cursive";
 const ink = "#1f1f1f";
 const paper = "#f7f5f0";
+const wood = "#d3a26a";
+const woodInk = "#6b4420";
+
 
 const paperTexture =
   "repeating-linear-gradient(102deg, rgba(0,0,0,0.018) 0 1px, transparent 1px 4px), repeating-linear-gradient(6deg, rgba(0,0,0,0.014) 0 1px, transparent 1px 6px)";
@@ -473,6 +476,61 @@ function HallTitle() {
   );
 }
 
+/* the little hand-drawn guy who waves hello in the middle of the hall */
+function WaveGuy({ fade }: { fade: number }) {
+  return (
+    <motion.div
+      className="pointer-events-none absolute left-1/2 top-1/2"
+      style={{
+        width: 140,
+        height: 230,
+        marginLeft: -70,
+        transform: `translateY(${FLOOR_Y - 230}px) translateZ(-420px)`,
+      }}
+      initial={{ opacity: 0, y: 14 }}
+      animate={{ opacity: fade, y: 0 }}
+      transition={{ duration: 0.8, delay: 0.5 }}
+    >
+      <svg viewBox="0 0 140 230" className="h-full w-full" filter="url(#wobble)" aria-hidden>
+        {/* head */}
+        <circle cx="70" cy="34" r="24" fill={paper} stroke={ink} strokeWidth="2.6" />
+        <path d="M62 30 h.01 M78 30 h.01" stroke={ink} strokeWidth="4" strokeLinecap="round" />
+        <path d="M60 42 q 10 9 20 0" fill="none" stroke={ink} strokeWidth="2" />
+        {/* body + legs */}
+        <path d="M70 58 L70 142" stroke={ink} strokeWidth="2.6" fill="none" />
+        <path d="M70 142 L52 210 M70 142 L88 210" stroke={ink} strokeWidth="2.6" fill="none" />
+        <path d="M52 210 l -10 6 M88 210 l 10 6" stroke={ink} strokeWidth="2.6" fill="none" />
+        {/* resting arm */}
+        <path d="M70 78 L44 118" stroke={ink} strokeWidth="2.4" fill="none" />
+        {/* waving arm */}
+        <motion.g
+          style={{ originX: "70px", originY: "78px" }}
+          animate={{ rotate: [-8, 22, -8] }}
+          transition={{ duration: 1.1, repeat: Infinity, ease: "easeInOut" }}
+        >
+          <path d="M70 78 L100 46" stroke={ink} strokeWidth="2.4" fill="none" />
+          <path
+            d="M100 46 q 8 -12 14 -4 q 6 -10 10 0 q 6 -6 8 4 q 4 8 -6 14 q -12 6 -20 -2 Z"
+            fill={paper}
+            stroke={ink}
+            strokeWidth="2.2"
+          />
+        </motion.g>
+        {/* motion ticks next to the hand */}
+        <path d="M126 26 l 8 -6 M130 40 l 9 -1" stroke={ink} strokeWidth="1.8" opacity="0.5" />
+      </svg>
+      <p
+        className="absolute -right-4 top-2 rotate-[-6deg] text-lg"
+        style={{ fontFamily: script, opacity: 0.65 }}
+      >
+        hi there!
+      </p>
+    </motion.div>
+  );
+}
+
+
+
 function Corridor({
   depth,
   entering,
@@ -566,6 +624,8 @@ function Corridor({
         }}
       >
         <HallTitle />
+        <WaveGuy fade={depth > 0.06 ? 0 : 1} />
+
         {wallArt.map((a, i) => (
           <WallArt key={`w${i}`} {...a} />
         ))}
