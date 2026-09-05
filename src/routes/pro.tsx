@@ -571,7 +571,7 @@ function Corridor({
             marginLeft: -HW,
             transformOrigin: "50% 0%",
             transform: `translateY(${FLOOR_Y}px) rotateX(90deg)`,
-            background: paper,
+            background: "#efe8da",
             backgroundImage:
               "repeating-linear-gradient(90deg, rgba(31,31,31,0.42) 0 1.6px, transparent 1.6px 56px), repeating-linear-gradient(90deg, rgba(31,31,31,0.12) 0 1px, transparent 1px 14px), repeating-linear-gradient(0deg, rgba(31,31,31,0.08) 0 1.2px, transparent 1.2px 260px)",
           }}
@@ -638,7 +638,7 @@ function Corridor({
           <WallArt key={`w${i}`} {...a} />
         ))}
         {doors.map((d, i) => (
-          <Door key={d.id} door={d} z={-1000 - i * 640} onEnter={onEnter} />
+          <Door key={d.id} door={d} z={-900 - i * 560} onEnter={onEnter} />
         ))}
       </motion.div>
 
@@ -786,7 +786,7 @@ function Door({
               className="whitespace-nowrap px-5 py-1.5 text-center"
               style={{ background: paper, border: `2.5px solid ${ink}`, boxShadow: `3px 4px 0 rgba(31,31,31,0.35)` }}
             >
-              <p className="text-[17px] leading-tight tracking-[0.16em]">{door.label}</p>
+              <p className="text-[21px] leading-tight tracking-[0.14em]">{door.label}</p>
             </div>
           </div>
         </div>
