@@ -585,9 +585,13 @@ function Corridor({
             marginLeft: -HW,
             transformOrigin: "50% 0%",
             transform: `translateY(${WALL_TOP}px) rotateX(90deg)`,
-            background: paper,
+            background: "#f5f1e8",
+            backgroundImage:
+              /* hand-drawn ceiling beams crossing the hall */
+              "repeating-linear-gradient(0deg, rgba(31,31,31,0.22) 0 3px, rgba(31,31,31,0.05) 3px 8px, transparent 8px 300px)",
           }}
         />
+
         <SideWall side="left" />
         <SideWall side="right" />
 
