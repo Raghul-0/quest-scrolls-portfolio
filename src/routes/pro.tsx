@@ -651,22 +651,42 @@ function Corridor({
 
 
 function SideWall({ side }: { side: "left" | "right" }) {
+  const h = FLOOR_Y - WALL_TOP;
   return (
     <div
       className="absolute left-1/2 top-1/2"
       style={{
         width: HALL_LEN,
-        height: FLOOR_Y - WALL_TOP,
+        height: h,
         transformOrigin: "0% 0%",
         transform: `translateX(${side === "left" ? -HW : HW}px) translateY(${WALL_TOP}px) rotateY(90deg)`,
-        background: paper,
-        backgroundImage: "linear-gradient(to bottom, rgba(31,31,31,0.05), rgba(31,31,31,0.015))",
+        background: "#f3efe6",
+        backgroundImage:
+          /* faint pencil hatching + evenly spaced wall panels */
+          "repeating-linear-gradient(90deg, rgba(31,31,31,0.12) 0 1.4px, transparent 1.4px 320px), linear-gradient(to bottom, rgba(31,31,31,0.06), rgba(31,31,31,0.015))",
         borderBottom: `2px solid rgba(31,31,31,0.4)`,
         borderTop: `1px solid rgba(31,31,31,0.15)`,
       }}
-    />
+    >
+      {/* skirting board along the floor */}
+      <div
+        className="absolute inset-x-0"
+        style={{
+          bottom: 0,
+          height: 26,
+          background: "#e7dfd0",
+          borderTop: `1.6px solid rgba(31,31,31,0.45)`,
+        }}
+      />
+      {/* picture rail near the ceiling */}
+      <div
+        className="absolute inset-x-0"
+        style={{ top: 74, height: 6, background: "#e7dfd0", borderTop: `1.4px solid rgba(31,31,31,0.3)` }}
+      />
+    </div>
   );
 }
+
 
 /* framed drawing hung on a side wall */
 function WallArt({
