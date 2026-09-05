@@ -444,10 +444,14 @@ const HALL_LEN = 6000;
 const wallArt = [
   { z: -520, side: "left" as const, w: 130, h: 100, label: "sketch #1" },
   { z: -700, side: "right" as const, w: 140, h: 110, label: "first commit" },
+  { z: -1150, side: "right" as const, w: 120, h: 150, label: "wireframes" },
+  { z: -1300, side: "left" as const, w: 140, h: 100, label: "hello world" },
   { z: -1500, side: "left" as const, w: 120, h: 150, label: "self portrait" },
-  { z: -1900, side: "right" as const, w: 130, h: 100, label: "study" },
+  { z: -1750, side: "right" as const, w: 130, h: 100, label: "study" },
+  { z: -2050, side: "left" as const, w: 150, h: 110, label: "late nights" },
   { z: -2400, side: "right" as const, w: 150, h: 110, label: "night notes" },
-  { z: -2800, side: "left" as const, w: 140, h: 120, label: "blueprint" },
+  { z: -2650, side: "left" as const, w: 140, h: 120, label: "blueprint" },
+  { z: -2900, side: "right" as const, w: 130, h: 140, label: "the plan" },
 ];
 
 
