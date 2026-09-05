@@ -452,6 +452,9 @@ const wallArt = [
   { z: -2400, side: "right" as const, w: 150, h: 110, label: "night notes" },
   { z: -2650, side: "left" as const, w: 140, h: 120, label: "blueprint" },
   { z: -2900, side: "right" as const, w: 130, h: 140, label: "the plan" },
+  { z: -3200, side: "left" as const, w: 140, h: 110, label: "shipped" },
+  { z: -3550, side: "right" as const, w: 130, h: 100, label: "notebook" },
+  { z: -3900, side: "left" as const, w: 150, h: 120, label: "next up" },
 ];
 
 
@@ -653,7 +656,7 @@ function Corridor({
           <WallArt key={`w${i}`} {...a} />
         ))}
         {doors.map((d, i) => (
-          <Door key={d.id} door={d} z={-900 - i * 560} onEnter={onEnter} />
+          <Door key={d.id} door={d} z={-1000 - i * 900} onEnter={onEnter} />
         ))}
       </motion.div>
 
