@@ -545,21 +545,32 @@ function Corridor({
   onEnter: (id: RoomId) => void;
 }) {
   const [mouse, setMouse] = useState({ x: 0, y: 0 });
+  const [fit, setFit] = useState(1);
   useEffect(() => {
     const onMove = (e: MouseEvent) => {
       setMouse({ x: (e.clientX / window.innerWidth - 0.5) * 2, y: (e.clientY / window.innerHeight - 0.5) * 2 });
     };
+    /* the hall is drawn at a fixed size — scale it so the walls always
+       reach the edges of whatever screen you're on */
+    const onResize = () =>
+      setFit(Math.max(window.innerWidth / (HW * 2), window.innerHeight / (FLOOR_Y - WALL_TOP)));
+    onResize();
     window.addEventListener("mousemove", onMove);
-    return () => window.removeEventListener("mousemove", onMove);
+    window.addEventListener("resize", onResize);
+    return () => {
+      window.removeEventListener("mousemove", onMove);
+      window.removeEventListener("resize", onResize);
+    };
   }, []);
 
   const walk = depth * 2600;
 
   return (
     <div
-      className="relative flex h-screen items-center justify-center"
-      style={{ perspective: "700px", perspectiveOrigin: "50% 38%" }}
+      className="relative flex h-screen items-center justify-center overflow-hidden"
+      style={{ perspective: "700px", perspectiveOrigin: "50% 38%", transform: `scale(${fit})` }}
     >
+
       {/* static shell — plank floor, blank walls, light at the end */}
       <div className="absolute inset-0" style={{ transformStyle: "preserve-3d" }}>
         {/* wooden plank floor */}
