@@ -615,9 +615,9 @@ function Corridor({
             marginLeft: -90,
             transform: `translateY(-30px) translateZ(-1500px)`,
             background: "#ffffff",
-            boxShadow: "0 0 170px 130px rgba(255,255,255,0.95)",
+            boxShadow: "0 0 120px 70px rgba(255,255,255,0.6)",
           }}
-          animate={{ opacity: [0.88, 1, 0.88] }}
+          animate={{ opacity: [0.5, 0.68, 0.5] }}
           transition={{ duration: 3.4, repeat: Infinity }}
         />
       </div>
