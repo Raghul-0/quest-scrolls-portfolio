@@ -378,8 +378,10 @@ function Entrance({ walkingIn, onEnter }: { walkingIn: boolean; onEnter: () => v
           <div
             className="relative flex h-[46vh] max-h-[430px] w-[min(30vw,220px)] flex-col items-center gap-2 pt-6 transition-transform duration-300 group-hover:-translate-y-1"
             style={{
-              background: paper,
-              border: `3px solid ${ink}`,
+              background: wood,
+              backgroundImage:
+                "repeating-linear-gradient(0deg, rgba(90,52,20,0.16) 0 1.5px, transparent 1.5px 22px), linear-gradient(100deg, rgba(255,255,255,0.35), rgba(120,72,30,0.14))",
+              border: `3px solid ${woodInk}`,
               borderBottom: "none",
               borderRadius: "10px 10px 0 0",
               boxShadow: `5px 0 0 rgba(31,31,31,0.35)`,
@@ -387,14 +389,19 @@ function Entrance({ walkingIn, onEnter }: { walkingIn: boolean; onEnter: () => v
           >
             <div
               className="pointer-events-none absolute inset-3 bottom-0"
-              style={{ border: `1.5px dashed rgba(31,31,31,0.35)`, borderBottom: "none", borderRadius: "6px 6px 0 0" }}
+              style={{ border: `1.5px solid ${woodInk}`, borderBottom: "none", borderRadius: "6px 6px 0 0", opacity: 0.6 }}
             />
             <div className="grid grid-cols-2 gap-2 px-5">
               {doorStickers.map((s, i) => (
                 <motion.span
                   key={s}
                   className="flex h-9 items-center justify-center rounded-md text-[10px] tracking-[0.12em]"
-                  style={{ border: `2px solid ${ink}`, background: paper, transform: `rotate(${i % 2 ? 3 : -3}deg)` }}
+                  style={{
+                    border: `2px solid ${ink}`,
+                    background: doorStickerColors[i % doorStickerColors.length],
+                    color: ink,
+                    transform: `rotate(${i % 2 ? 3 : -3}deg)`,
+                  }}
                   animate={{ y: [0, -2, 0] }}
                   transition={{ duration: 3 + (i % 4), repeat: Infinity, delay: i * 0.2 }}
                 >
@@ -402,6 +409,7 @@ function Entrance({ walkingIn, onEnter }: { walkingIn: boolean; onEnter: () => v
                 </motion.span>
               ))}
             </div>
+
             {/* knob */}
             <span
               className="absolute right-4 top-1/2 h-4 w-4 rounded-full"
