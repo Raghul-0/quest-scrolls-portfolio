@@ -378,8 +378,10 @@ function Entrance({ walkingIn, onEnter }: { walkingIn: boolean; onEnter: () => v
           <div
             className="relative flex h-[46vh] max-h-[430px] w-[min(30vw,220px)] flex-col items-center gap-2 pt-6 transition-transform duration-300 group-hover:-translate-y-1"
             style={{
-              background: paper,
-              border: `3px solid ${ink}`,
+              background: wood,
+              backgroundImage:
+                "repeating-linear-gradient(0deg, rgba(90,52,20,0.16) 0 1.5px, transparent 1.5px 22px), linear-gradient(100deg, rgba(255,255,255,0.35), rgba(120,72,30,0.14))",
+              border: `3px solid ${woodInk}`,
               borderBottom: "none",
               borderRadius: "10px 10px 0 0",
               boxShadow: `5px 0 0 rgba(31,31,31,0.35)`,
@@ -387,14 +389,19 @@ function Entrance({ walkingIn, onEnter }: { walkingIn: boolean; onEnter: () => v
           >
             <div
               className="pointer-events-none absolute inset-3 bottom-0"
-              style={{ border: `1.5px dashed rgba(31,31,31,0.35)`, borderBottom: "none", borderRadius: "6px 6px 0 0" }}
+              style={{ border: `1.5px solid ${woodInk}`, borderBottom: "none", borderRadius: "6px 6px 0 0", opacity: 0.6 }}
             />
             <div className="grid grid-cols-2 gap-2 px-5">
               {doorStickers.map((s, i) => (
                 <motion.span
                   key={s}
                   className="flex h-9 items-center justify-center rounded-md text-[10px] tracking-[0.12em]"
-                  style={{ border: `2px solid ${ink}`, background: paper, transform: `rotate(${i % 2 ? 3 : -3}deg)` }}
+                  style={{
+                    border: `2px solid ${ink}`,
+                    background: doorStickerColors[i % doorStickerColors.length],
+                    color: ink,
+                    transform: `rotate(${i % 2 ? 3 : -3}deg)`,
+                  }}
                   animate={{ y: [0, -2, 0] }}
                   transition={{ duration: 3 + (i % 4), repeat: Infinity, delay: i * 0.2 }}
                 >
@@ -402,6 +409,7 @@ function Entrance({ walkingIn, onEnter }: { walkingIn: boolean; onEnter: () => v
                 </motion.span>
               ))}
             </div>
+
             {/* knob */}
             <span
               className="absolute right-4 top-1/2 h-4 w-4 rounded-full"
@@ -442,10 +450,21 @@ const WALL_TOP = -380; // ceiling plane
 const HALL_LEN = 6000;
 
 const wallArt = [
-  { z: -700, side: "right" as const, w: 140, h: 110, label: "sketch #1" },
+  { z: -520, side: "left" as const, w: 130, h: 100, label: "sketch #1" },
+  { z: -700, side: "right" as const, w: 140, h: 110, label: "first commit" },
+  { z: -1150, side: "right" as const, w: 120, h: 150, label: "wireframes" },
+  { z: -1300, side: "left" as const, w: 140, h: 100, label: "hello world" },
   { z: -1500, side: "left" as const, w: 120, h: 150, label: "self portrait" },
+  { z: -1750, side: "right" as const, w: 130, h: 100, label: "study" },
+  { z: -2050, side: "left" as const, w: 150, h: 110, label: "late nights" },
   { z: -2400, side: "right" as const, w: 150, h: 110, label: "night notes" },
+  { z: -2650, side: "left" as const, w: 140, h: 120, label: "blueprint" },
+  { z: -2900, side: "right" as const, w: 130, h: 140, label: "the plan" },
+  { z: -3200, side: "left" as const, w: 140, h: 110, label: "shipped" },
+  { z: -3550, side: "right" as const, w: 130, h: 100, label: "notebook" },
+  { z: -3900, side: "left" as const, w: 150, h: 120, label: "next up" },
 ];
+
 
 /* the big hand-drawn name that greets you inside the hall */
 function HallTitle() {
@@ -541,21 +560,32 @@ function Corridor({
   onEnter: (id: RoomId) => void;
 }) {
   const [mouse, setMouse] = useState({ x: 0, y: 0 });
+  const [fit, setFit] = useState(1);
   useEffect(() => {
     const onMove = (e: MouseEvent) => {
       setMouse({ x: (e.clientX / window.innerWidth - 0.5) * 2, y: (e.clientY / window.innerHeight - 0.5) * 2 });
     };
+    /* the hall is drawn at a fixed size — scale it so the walls always
+       reach the edges of whatever screen you're on */
+    const onResize = () =>
+      setFit(Math.max(window.innerWidth / (HW * 2), window.innerHeight / (FLOOR_Y - WALL_TOP)));
+    onResize();
     window.addEventListener("mousemove", onMove);
-    return () => window.removeEventListener("mousemove", onMove);
+    window.addEventListener("resize", onResize);
+    return () => {
+      window.removeEventListener("mousemove", onMove);
+      window.removeEventListener("resize", onResize);
+    };
   }, []);
 
   const walk = depth * 2600;
 
   return (
     <div
-      className="relative flex h-screen items-center justify-center"
-      style={{ perspective: "700px", perspectiveOrigin: "50% 38%" }}
+      className="relative flex h-screen items-center justify-center overflow-hidden"
+      style={{ perspective: "700px", perspectiveOrigin: "50% 38%", transform: `scale(${fit})` }}
     >
+
       {/* static shell — plank floor, blank walls, light at the end */}
       <div className="absolute inset-0" style={{ transformStyle: "preserve-3d" }}>
         {/* wooden plank floor */}
@@ -567,7 +597,7 @@ function Corridor({
             marginLeft: -HW,
             transformOrigin: "50% 0%",
             transform: `translateY(${FLOOR_Y}px) rotateX(90deg)`,
-            background: paper,
+            background: "#efe8da",
             backgroundImage:
               "repeating-linear-gradient(90deg, rgba(31,31,31,0.42) 0 1.6px, transparent 1.6px 56px), repeating-linear-gradient(90deg, rgba(31,31,31,0.12) 0 1px, transparent 1px 14px), repeating-linear-gradient(0deg, rgba(31,31,31,0.08) 0 1.2px, transparent 1.2px 260px)",
           }}
@@ -581,9 +611,13 @@ function Corridor({
             marginLeft: -HW,
             transformOrigin: "50% 0%",
             transform: `translateY(${WALL_TOP}px) rotateX(90deg)`,
-            background: paper,
+            background: "#f5f1e8",
+            backgroundImage:
+              /* hand-drawn ceiling beams crossing the hall */
+              "repeating-linear-gradient(0deg, rgba(31,31,31,0.22) 0 3px, rgba(31,31,31,0.05) 3px 8px, transparent 8px 300px)",
           }}
         />
+
         <SideWall side="left" />
         <SideWall side="right" />
 
@@ -596,9 +630,9 @@ function Corridor({
             marginLeft: -90,
             transform: `translateY(-30px) translateZ(-1500px)`,
             background: "#ffffff",
-            boxShadow: "0 0 170px 130px rgba(255,255,255,0.95)",
+            boxShadow: "0 0 120px 70px rgba(255,255,255,0.6)",
           }}
-          animate={{ opacity: [0.88, 1, 0.88] }}
+          animate={{ opacity: [0.5, 0.68, 0.5] }}
           transition={{ duration: 3.4, repeat: Infinity }}
         />
       </div>
@@ -630,7 +664,7 @@ function Corridor({
           <WallArt key={`w${i}`} {...a} />
         ))}
         {doors.map((d, i) => (
-          <Door key={d.id} door={d} z={-1000 - i * 640} onEnter={onEnter} />
+          <Door key={d.id} door={d} z={-1000 - i * 900} onEnter={onEnter} />
         ))}
       </motion.div>
 
@@ -647,22 +681,42 @@ function Corridor({
 
 
 function SideWall({ side }: { side: "left" | "right" }) {
+  const h = FLOOR_Y - WALL_TOP;
   return (
     <div
       className="absolute left-1/2 top-1/2"
       style={{
         width: HALL_LEN,
-        height: FLOOR_Y - WALL_TOP,
+        height: h,
         transformOrigin: "0% 0%",
         transform: `translateX(${side === "left" ? -HW : HW}px) translateY(${WALL_TOP}px) rotateY(90deg)`,
-        background: paper,
-        backgroundImage: "linear-gradient(to bottom, rgba(31,31,31,0.05), rgba(31,31,31,0.015))",
+        background: "#f3efe6",
+        backgroundImage:
+          /* faint pencil hatching + evenly spaced wall panels */
+          "repeating-linear-gradient(90deg, rgba(31,31,31,0.12) 0 1.4px, transparent 1.4px 320px), linear-gradient(to bottom, rgba(31,31,31,0.06), rgba(31,31,31,0.015))",
         borderBottom: `2px solid rgba(31,31,31,0.4)`,
         borderTop: `1px solid rgba(31,31,31,0.15)`,
       }}
-    />
+    >
+      {/* skirting board along the floor */}
+      <div
+        className="absolute inset-x-0"
+        style={{
+          bottom: 0,
+          height: 26,
+          background: "#e7dfd0",
+          borderTop: `1.6px solid rgba(31,31,31,0.45)`,
+        }}
+      />
+      {/* picture rail near the ceiling */}
+      <div
+        className="absolute inset-x-0"
+        style={{ top: 74, height: 6, background: "#e7dfd0", borderTop: `1.4px solid rgba(31,31,31,0.3)` }}
+      />
+    </div>
   );
 }
+
 
 /* framed drawing hung on a side wall */
 function WallArt({
@@ -758,7 +812,7 @@ function Door({
               className="whitespace-nowrap px-5 py-1.5 text-center"
               style={{ background: paper, border: `2.5px solid ${ink}`, boxShadow: `3px 4px 0 rgba(31,31,31,0.35)` }}
             >
-              <p className="text-[17px] leading-tight tracking-[0.16em]">{door.label}</p>
+              <p className="text-[21px] leading-tight tracking-[0.14em]">{door.label}</p>
             </div>
           </div>
         </div>
